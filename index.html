@@ -1189,6 +1189,37 @@ button.res-row-prod { width: 100%; height: 100%; }
   100% { opacity: 0; transform: translateY(-8px) scale(.97); }
 }
 
+#opening-curtain {
+  position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none;
+  margin: 0; padding: 0; border: 0; overflow: hidden; color: var(--ink);
+  background: var(--folio-paper); background-blend-mode: var(--folio-blend);
+  animation: opening-dissolve 1.45s ease-in-out both;
+}
+#opening-curtain::backdrop { background: transparent; }
+#opening-curtain button {
+  display: grid; place-items: center; width: 100%; height: 100%; padding: 1rem;
+  border: 0; background: transparent; outline-offset: -5px;
+}
+.opening-print {
+  display: grid; justify-items: center; align-content: center; text-align: center;
+  width: min(85vw,24rem); gap: .48rem; font-family: var(--serif);
+  animation: opening-impression .52s ease-out both;
+}
+.opening-print::before {
+  content: ""; width: 100%; height: min(23vh,12rem); margin-bottom: .38rem;
+  background: var(--folio-harbor) center bottom / contain no-repeat; mix-blend-mode: multiply;
+}
+.opening-print strong { color: var(--indigo-deep); font: 750 clamp(24px,2.3rem,40px)/1.25 var(--serif); letter-spacing: .15em; text-indent: .15em; }
+.opening-starter { display: grid; place-items: center; gap: .45rem; color: var(--ink-body); font: 600 max(13px,1.02rem)/1.4 var(--serif); }
+.opening-starter::before {
+  content: ""; width: 6.8rem; height: max(3px,.22rem); background: var(--indigo);
+  -webkit-mask: var(--mask-sweep) center / 100% 100% no-repeat; mask: var(--mask-sweep) center / 100% 100% no-repeat;
+  animation: opening-ink .55s ease-out both;
+}
+@keyframes opening-ink { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes opening-impression { from { opacity: .16; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+@keyframes opening-dissolve { 0%, 73% { opacity: 1; } 100% { opacity: 0; } }
+
 #motion-layer {
   position: fixed; inset: 0; z-index: 98; pointer-events: none; overflow: hidden;
 }
@@ -1744,7 +1775,7 @@ button.res-row-prod { width: 100%; height: 100%; }
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 1rem 2.2rem; align-items: start;
 }
-@media (max-width: 560px) {
+@media (orientation: portrait) and (max-width: 560px) {
   .settings-book { grid-template-columns: 1fr; gap: .9rem; }
 }
 .book-section-title {
@@ -1760,7 +1791,10 @@ button.res-row-prod { width: 100%; height: 100%; }
 }
 .field-group { display: flex; flex-direction: column; gap: .38rem; }
 .field-group label { font: 600 .82rem/1.2 var(--serif); color: var(--ink-muted); }
-.field-group input[type="text"] {
+.seat-name-field { display: grid; gap: .3rem; min-width: 0; }
+.setup-seats { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .75rem; }
+.seat-name-field input {
+  min-width: 0; width: 100%; min-height: max(32px, 2.3rem);
   padding: .44rem .62rem; border: 0; border-radius: 0;
   background:
     var(--img-ink-rule) left bottom / 100% 5px no-repeat,
@@ -1769,19 +1803,26 @@ button.res-row-prod { width: 100%; height: 100%; }
   mask: var(--mask-strip) center / 100% 100% no-repeat;
   font: 700 .94rem/1.2 var(--serif); color: var(--ink);
 }
-.field-group input[type="text"]:focus {
+.seat-name-field input:focus {
   outline: none;
   background:
     var(--img-ink-rule) left bottom / 100% 5px no-repeat,
     rgba(39, 81, 97, .12);
 }
-.settings-links { display: flex; flex-wrap: wrap; gap: 1.15rem; }
+.seat-name-field input:disabled { opacity: 1; color: var(--ink-muted); -webkit-text-fill-color: var(--ink-muted); background: transparent; }
+.settings-book section + section { margin-top: .75rem; }
+.display-settings:not(:has(.toggle-row, [data-fullscreen]:not([hidden]))) { display: none; }
+.settings-destinations { display: flex; align-items: center; gap: .4rem; margin-inline-end: auto; }
+.is-book .dlg-foot button { min-height: max(40px, 2.7rem); }
+.settings-destinations .dlg-btn { padding-inline: .78em; }
+.settings-destinations .dlg-btn::before { inset-block: 15%; opacity: .9; }
+#btn-to-cover { --dbtn-bg: #97816854; --dbtn-bg-hi: #93826869; }
+#btn-new-game { --dbtn-bg: #b9815166; --dbtn-bg-hi: #ad734a75; color: #6e4127; }
+@media (max-width: 370px) {
+  .is-book .dlg-foot { column-gap: .3rem; }
+  .settings-destinations { gap: .2rem; }
+}
 .settings-link { align-self: start; min-height: 26px; padding: .2rem 0; border: 0; background: transparent; font: 600 max(10px,.9rem)/1.2 var(--serif); color: var(--ink-body); text-decoration: underline; text-underline-offset: .27em; text-decoration-color: var(--paper-rule); }
-.settings-book .mode-tabs { display: flex; width: 100%; }
-.settings-book .mode-tabs[hidden] { display: none; }
-.settings-book .mode-tabs.is-tier { margin-top: -.04rem; padding: .14rem .32rem; }
-.settings-book .mode-tabs button { flex: 1; text-align: center; }
-.settings-book .mode-tabs button::before { inset: -1px -2px; }
 
 /* Two fixed labels, one small moving touch of pigment. */
 .dial-pair {
@@ -1793,14 +1834,14 @@ button.res-row-prod { width: 100%; height: 100%; }
   border-radius: 0; background: transparent; border: 0;
 }
 .dial-switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-.dial-switch b { font: 700 .84rem/1.2 var(--serif); color: var(--ink-body); text-align: left; }
+.dial-switch b { font: 700 max(11px,.84rem)/1.2 var(--serif); color: var(--ink-body); text-align: left; }
 .dial-state {
   position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
 }
 .brass-dial {
   position: relative; isolation: isolate;
   display: inline-grid; grid-template-columns: 1fr 1fr; align-items: center;
-  width: 4.8rem; height: 1.78rem; padding: 2px; border-radius: 0; border: 0; margin: 0;
+  width: max(50px,4.8rem); height: max(20px,1.78rem); padding: 2px; border-radius: 0; border: 0; margin: 0;
   background: transparent;
 }
 .brass-dial::before {
@@ -1818,7 +1859,7 @@ button.res-row-prod { width: 100%; height: 100%; }
 }
 .brass-dial .slash-off, .brass-dial .slash-on {
   position: relative; z-index: 2; text-align: center;
-  font: 800 .72rem/1 var(--serif); letter-spacing: .04em;
+  font: 800 max(10px,.72rem)/1 var(--serif); letter-spacing: .04em;
   transition: color .18s;
 }
 .dial-switch input:not(:checked) + .brass-dial .slash-off { color: #faf6eb; }
@@ -2080,8 +2121,7 @@ button.res-row-prod { width: 100%; height: 100%; }
 .mode-tabs button.is-on { color: var(--tab-ink); font-weight: 750; }
 .mode-tabs button.is-on::before { opacity: .14; }
 .mode-tabs button.is-on::after { opacity: 1; transform: translateX(-50%) scaleX(1); }
-.mode-tabs.is-tier { --tab-ink: #70402b; --tab-pigment: #925639; gap: .16rem; padding: .18rem .38rem; }
-.mode-tabs.is-tier button { padding: .28rem .82rem; }
+#set-level-tabs { --tab-ink: #70402b; --tab-pigment: #925639; }
 
 .dlg-panel:has(.new-game-options) { width: min(100%, 33rem); }
 .dlg-panel:has(.new-game-options) .dlg-header {
@@ -2093,11 +2133,14 @@ button.res-row-prod { width: 100%; height: 100%; }
   background: var(--folio-harbor) right bottom / contain no-repeat;
   mix-blend-mode: multiply; opacity: .87;
 }
-.new-game-options { display: grid; gap: .55rem; }
-.new-game-options .mode-tabs { display: flex; padding: .2rem .08rem; }
-.new-game-options .mode-tabs[hidden] { display: none; }
-.new-game-options .mode-tabs button { flex: 1; min-height: 40px; font-size: max(13px, 1.12rem); }
-.new-game-options .is-tier button { min-height: 32px; font-size: max(12px,.96rem); }
+.new-game-options { display: grid; gap: .48rem; }
+.new-game-options .setup-row { display: grid; grid-template-columns: 4.5em minmax(0,1fr); align-items: center; gap: .75rem; }
+.new-game-options .setup-row[hidden] { display: none; }
+.setup-row > span, .setup-seats label > span { font: 650 max(11px,.9rem)/1.35 var(--serif); color: var(--ink-muted); }
+.new-game-options .mode-tabs { display: flex; padding: 0; }
+.new-game-options .mode-tabs button { flex: 1; min-height: max(36px,2.6rem); padding: .26rem .35rem; font-size: max(12px, 1.04rem); }
+.new-game-options .setup-seats { padding-block: .45rem; }
+.new-game-options .seat-name-field input { font-size: max(13px,1.05rem); }
 .new-game-notice { margin: .9rem 0 0; color: var(--ink-muted); font: 500 max(12px, .88rem)/1.4 var(--serif); }
 
 /* Expressive Tapered Gouache Primary CTA Sweep */
@@ -2150,7 +2193,6 @@ button.res-row-prod { width: 100%; height: 100%; }
   .cover-sub { font-size: clamp(12px, 4vh, 18px); padding: .14rem .95rem; padding-left: 1.25rem; }
   .cover-lettering { font-size: clamp(11px, 3.6vh, 16px); margin-top: .18rem; }
   .cover-menu { width: min(100%, 20rem); gap: .32rem; }
-  .mode-tabs.is-tier button { padding: .2rem .68rem; font-size: .78rem; }
   .cover-primary { min-height: max(38px, 3.1rem); font-size: max(15px, 1.24rem); padding: .38rem 1.3rem; }
   .cover-utilities { margin-top: 2px; }
 }
@@ -2542,15 +2584,13 @@ button.res-row-prod { width: 100%; height: 100%; }
 .settings-book { gap: .7rem 2rem; }
 .settings-book .book-section-title { margin-bottom: .38rem; font-size: max(12px,1rem); }
 .settings-book .field-group { gap: .28rem; }
-.settings-book .field-group label { font-size: max(10px,.85rem); }
+.settings-book .field-group label, .settings-book .brass-slider-wrap output { font-size: max(11px,.88rem); }
 .settings-book .field-group input[type="text"] { min-width: 0; font-size: max(11px,.94rem); padding: .34rem .5rem; }
-.settings-book .mode-tabs button { min-height: max(26px, 2.15rem); font-size: max(11px,.9rem); }
-.settings-book .mode-tabs.is-tier button { min-height: max(24px, 1.82rem); padding: .2rem .45rem; font-size: max(10px,.84rem); }
 .settings-book .dial-pair { gap: .55rem; margin: .15rem 0 .45rem; }
 .settings-book .dial-switch { padding: .38rem .52rem; row-gap: .28rem; }
 .settings-book .brass-slider-wrap { margin: .1rem 0 .42rem; }
 .settings-book .toggle-row { padding: .32rem 0; min-height: max(24px, 2.2rem); }
-.settings-book .toggle-row small { font-size: .72rem; }
+.settings-book .toggle-row small { font-size: max(10px,.72rem); }
 
 /* ==========================================================================
    Unified Modern-Flat Landscape Layout (min-height: 441px)
@@ -4973,6 +5013,30 @@ button.res-row-prod { width: 100%; height: 100%; }
     return el;
   }
 
+  function showGameOpening(starterName, onDone) {
+    if (reduced()) { onDone(); return; }
+    const sheet = document.createElement('dialog');
+    sheet.id = 'opening-curtain';
+    sheet.setAttribute('aria-labelledby', 'opening-title');
+    sheet.innerHTML = `<button type="button" aria-label="跳过开局动画"><span class="opening-print">
+      <strong id="opening-title">奇迹轮抽</strong><span class="opening-starter"></span>
+    </span></button>`;
+    sheet.querySelector('.opening-starter').textContent = starterName + ' 先手';
+    document.body.appendChild(sheet);
+    sheet.showModal();
+    const timer = setTimeout(finish, 1450);
+    function finish() {
+      if (!sheet.open) return;
+      clearTimeout(timer);
+      sheet.close();
+      sheet.remove();
+      onDone();
+    }
+    sheet.querySelector('button').onclick = finish;
+    sheet.onkeydown = event => event.stopPropagation();
+    sheet.oncancel = event => { event.preventDefault(); finish(); };
+  }
+
   function flyCard(fromRect, toRect, cardHtml, { duration = 440, spin = 0, endScale = 0.35 } = {}) {
     if (!fromRect || !toRect || reduced()) return;
     const layer = getLayer();
@@ -5086,7 +5150,7 @@ button.res-row-prod { width: 100%; height: 100%; }
     stage.dataset.seat = String(seat);
     stage.innerHTML = `
       <div class="ceremony-content">
-        <div class="ceremony-kicker">${playerName} · 奇迹落成</div>
+        <div class="ceremony-kicker"></div>
         <div class="ceremony-wonder-frame">
           <img src="${artUrl}" alt="">
           <div class="ceremony-wonder-rewards">${rewardIconsHtml}</div>
@@ -5098,6 +5162,7 @@ button.res-row-prod { width: 100%; height: 100%; }
       </div>
     `;
 
+    stage.querySelector('.ceremony-kicker').textContent = playerName + ' · 奇迹落成';
     let closed = false;
     let autoTimer = null;
     const finish = () => {
@@ -5129,7 +5194,7 @@ button.res-row-prod { width: 100%; height: 100%; }
     stage.className = 'ceremony-stage is-token';
     stage.innerHTML = `
       <div class="ceremony-content">
-        <div class="ceremony-kicker">${playerName} · 获得发展标记</div>
+        <div class="ceremony-kicker"></div>
         <div class="ceremony-token-disc">${tokenSvg}</div>
         <div class="ceremony-ribbon-banner is-emerald">
           <strong>${tokenName}</strong>
@@ -5138,6 +5203,7 @@ button.res-row-prod { width: 100%; height: 100%; }
       </div>
     `;
 
+    stage.querySelector('.ceremony-kicker').textContent = playerName + ' · 获得发展标记';
     let closed = false;
     let autoTimer = null;
     const finish = () => {
@@ -5164,7 +5230,8 @@ button.res-row-prod { width: 100%; height: 100%; }
     const layer = getLayer();
     const el = document.createElement('div');
     el.className = 'loot-flash-banner';
-    el.innerHTML = `<strong>军事劫掠</strong><span>${victimName} 损失 ${lostCoins} 金币</span>`;
+    el.innerHTML = '<strong>军事劫掠</strong><span></span>';
+    el.querySelector('span').textContent = `${victimName} 损失 ${lostCoins} 金币`;
     layer.appendChild(el);
     setTimeout(() => el.remove(), 1750);
   }
@@ -5196,6 +5263,7 @@ button.res-row-prod { width: 100%; height: 100%; }
   }
 
   root.DuelMotion = Object.freeze({
+    showGameOpening,
     flyCard,
     floatDelta,
     marchConflictPawn,
@@ -5451,7 +5519,7 @@ button.res-row-prod { width: 100%; height: 100%; }
   }
 
 
-  function openFolio(layer, { title, subtitle = '', closeLabel = '关闭', wide = false, book = false, closable = true, bodyHtml, footHtml = '', onClose }) {
+  function openFolio(layer, { title, subtitle = '', closeLabel = '关闭', wide = false, book = false, closable = true, bodyHtml, footHtml = '', footStartHtml = '', onClose }) {
     if (stopPaging) { stopPaging(); stopPaging = null; }
     if (!layer.firstElementChild) focusBeforeFolio = document.activeElement;
     layer.innerHTML = `
@@ -5462,7 +5530,7 @@ button.res-row-prod { width: 100%; height: 100%; }
             <h2 id="folio-title">${esc(title)}</h2>${subtitle ? `<span class="folio-subtitle" lang="en">${esc(subtitle)}</span>` : ''}
           </div>
           <div class="dlg-body">${bodyHtml}</div>
-          ${closable || footHtml.trim() ? `<div class="dlg-foot">${closable ? `<button type="button" class="dlg-close" data-close-dlg>${esc(closeLabel)}</button>` : ''}${footHtml}</div>` : ''}
+          ${closable || footHtml.trim() ? `<div class="dlg-foot">${footStartHtml}${closable ? `<button type="button" class="dlg-close" data-close-dlg>${esc(closeLabel)}</button>` : ''}${footHtml}</div>` : ''}
         </div>
       </div>
     `;
@@ -5615,91 +5683,80 @@ button.res-row-prod { width: 100%; height: 100%; }
     });
   }
 
-  function modeControls({mode, aiLevel}) {
-    const modeButton = (id, label) =>
-      `<button type="button" data-mode="${id}" aria-pressed="${mode === id}" class="${mode === id ? 'is-on' : ''}">${label}</button>`;
-    return `
-      <div class="mode-tabs" id="set-mode-tabs" role="group" aria-label="对战模式">
-        ${modeButton('pvp', '同机双人')}${modeButton('ai', '单人挑战')}
-      </div>
-      <div class="mode-tabs is-tier" id="set-level-tabs" role="group" aria-label="对手难度" ${mode === 'ai' ? '' : 'hidden'}>
-        ${Object.values(Engine.AI_LEVELS).map(item => `<button type="button" data-level="${item.id}" aria-pressed="${aiLevel === item.id}" class="${aiLevel === item.id ? 'is-on' : ''}">${item.label}</button>`).join('')}
-      </div>`;
+  function seatNameField(seat, name, isAi) {
+    return `<label class="seat-name-field"><span>${seat === 0 ? '蓝方名称' : '红方名称'}</span>
+      <input id="set-p${seat}" type="text" maxlength="12" value="${esc(name)}" ${isAi ? 'disabled' : ''}></label>`;
   }
 
-  function bindModeControls(layer, selection, onChange) {
-    const modes = layer.querySelector('#set-mode-tabs');
-    const levels = layer.querySelector('#set-level-tabs');
-    function select(group, button) {
-      for (const item of group.querySelectorAll('button')) {
+  function newGameChoices(id, label, key, options, selected, hidden = false) {
+    return `<div class="setup-row" ${hidden ? 'hidden' : ''}><span id="${id}-label">${label}</span>
+      <div class="mode-tabs" id="${id}" role="group" aria-labelledby="${id}-label">
+        ${options.map(([value, text]) => `<button type="button" data-${key}="${value}" aria-pressed="${selected === value}" class="${selected === value ? 'is-on' : ''}">${text}</button>`).join('')}
+      </div></div>`;
+  }
+
+  function showNewGame(layer, defaults, { replacing, saveSettings, onStart, onBack }) {
+    const selection = { mode: defaults.mode, aiLevel: defaults.aiLevel, firstOrder: defaults.firstOrder,
+      humanNames: [...defaults.humanNames] };
+    const ai = selection.mode === 'ai';
+    const notices = [];
+    if (replacing) notices.push('开始后将替换未完成的对局。');
+    if (saveSettings) notices.push('已修改的棋桌设置将随新局保存。');
+    openFolio(layer, {
+      title: '新游戏', closeLabel: '返回', onClose: onBack,
+      bodyHtml: `<div class="new-game-options">
+        ${newGameChoices('set-mode-tabs', '对战模式', 'mode', [['pvp','同机双人'],['ai','单人挑战']], selection.mode)}
+        ${newGameChoices('set-level-tabs', '对手难度', 'level', Object.values(Engine.AI_LEVELS).map(item => [item.id, item.label]), selection.aiLevel, !ai)}
+        <div class="setup-seats">${seatNameField(0, selection.humanNames[0], false)}${seatNameField(1, ai ? Engine.getAiName(selection.aiLevel) : selection.humanNames[1], ai)}</div>
+        ${newGameChoices('set-first-tabs', '开局先手', 'first', [['p0','蓝方'],['p1','红方'],['random','随机']], selection.firstOrder)}
+      </div>${notices.length ? `<p class="new-game-notice">${notices.join('')}</p>` : ''}`,
+      footHtml: `<button type="button" class="dlg-btn primary" id="btn-start-game">${replacing ? '替换并开始' : '开始对局'}</button>`,
+    });
+    const red = layer.querySelector('#set-p1');
+    for (const seat of [0, 1]) {
+      layer.querySelector('#set-p' + seat).oninput = e => { selection.humanNames[seat] = e.target.value; };
+    }
+    layer.querySelector('.new-game-options').onclick = e => {
+      const button = e.target.closest('.mode-tabs button');
+      if (!button) return;
+      for (const item of button.parentElement.children) {
         item.classList.toggle('is-on', item === button);
         item.setAttribute('aria-pressed', String(item === button));
       }
-      onChange?.();
-    }
-    modes.onclick = e => {
-      const button = e.target.closest('[data-mode]');
-      if (!button) return;
-      selection.mode = button.dataset.mode;
-      levels.hidden = selection.mode !== 'ai';
-      select(modes, button);
+      if (button.dataset.first) selection.firstOrder = button.dataset.first;
+      if (button.dataset.mode) selection.mode = button.dataset.mode;
+      if (button.dataset.level) selection.aiLevel = button.dataset.level;
+      red.disabled = selection.mode === 'ai';
+      red.value = red.disabled ? Engine.getAiName(selection.aiLevel) : selection.humanNames[1];
+      layer.querySelector('#set-level-tabs').parentElement.hidden = !red.disabled;
     };
-    levels.onclick = e => {
-      const button = e.target.closest('[data-level]');
-      if (!button) return;
-      selection.aiLevel = button.dataset.level;
-      select(levels, button);
-    };
-  }
-
-  function showNewGame(layer, prefs, replacing, onStart) {
-    const selection = {mode: prefs.mode, aiLevel: prefs.aiLevel};
-    openFolio(layer, {
-      title: '新游戏', closeLabel: '返回',
-      bodyHtml: `<div class="new-game-options">${modeControls(selection)}</div>
-        ${replacing ? '<p class="new-game-notice">开始后将替换未完成的对局。</p>' : ''}`,
-      footHtml: `<button type="button" class="dlg-btn primary" id="btn-start-game">${replacing ? '替换并开始' : '开始对局'}</button>`,
-    });
-    bindModeControls(layer, selection);
     layer.querySelector('#btn-start-game').onclick = () => {
+      selection.humanNames = selection.humanNames.map((name, seat) => name.trim() || ['玩家一', '玩家二'][seat]);
       closeFolio(layer);
       onStart(selection);
     };
   }
 
-  function showSettings(layer, { state, prefs, onSave, onNewGame, onReturnCover, onAudioPreview }) {
-    const humanNames = prefs.humanNames.map((name, seat) =>
-      state && !(state.mode === 'ai' && state.aiSeat === seat) ? state.players[seat].name : name
-    );
-    const aiSeat = state?.mode === 'ai' ? state.aiSeat : 1;
-    const selection = {mode: prefs.mode, aiLevel: state?.mode === 'ai' ? state.aiLevel : prefs.aiLevel};
-    const firstOrder = prefs.firstOrder || 'p0';
+  function showSettings(layer, { state, prefs, onSave, onNewGame, onReturnCover, onAudioPreview, onCancel }) {
     const volPct = Math.round((prefs.musicVolume ?? 0.36) * 100);
-
     const bodyHtml = `
       <div class="settings-book">
         <div class="field-group">
-          <h3 class="book-section-title">对局与席位</h3>
-          <label for="set-p0">一号城邦（蓝方）</label>
-          <input id="set-p0" type="text" maxlength="12">
-          <label for="set-p1" style="margin-top:.16rem">二号城邦（红方）</label>
-          <input id="set-p1" type="text" maxlength="12">
-
-          <label style="margin-top:.22rem">对战模式（新局生效）</label>
-          ${modeControls(selection)}
-
-          <label style="margin-top:.2rem">新局先手</label>
-          <div class="mode-tabs" id="set-first-tabs">
-            <button type="button" data-first="p0" class="${firstOrder === 'p0' ? 'is-on' : ''}">蓝方</button>
-            <button type="button" data-first="p1" class="${firstOrder === 'p1' ? 'is-on' : ''}">红方</button>
-            <button type="button" data-first="random" class="${firstOrder === 'random' ? 'is-on' : ''}">随机</button>
-          </div>
-
-          ${state ? `<div class="settings-links"><button type="button" class="settings-link" id="btn-to-cover">返回封面</button><button type="button" class="settings-link" id="btn-new-game">新开一局</button></div>` : ''}
+          ${state ? `<section class="field-group"><h3 class="book-section-title">本局席位</h3>
+            <div class="setup-seats">${state.players.map(({seat, name}) => {
+              const isAi = state.mode === 'ai' && seat === state.aiSeat;
+              return seatNameField(seat, isAi ? name : prefs.humanNames[seat], isAi);
+            }).join('')}</div></section>` : ''}
+          <section class="field-group display-settings"><h3 class="book-section-title">桌面显示</h3>
+          ${state?.mode !== 'ai' ? `<label class="toggle-row">
+            <span>面对面平放<small>双人竖屏时翻转对手席位</small></span>
+            <input id="set-f2f" type="checkbox" ${prefs.faceToFace ? 'checked' : ''}>
+          </label>` : ''}
+          <button type="button" class="settings-link" data-fullscreen><span>进入全屏</span></button>
+          </section>
         </div>
-
         <div class="field-group">
-          <h3 class="book-section-title">声音与桌面手感</h3>
+          <h3 class="book-section-title">声音与反馈</h3>
           <div class="dial-pair">
             <label class="dial-switch">
               <b>背景音乐</b>
@@ -5730,41 +5787,16 @@ button.res-row-prod { width: 100%; height: 100%; }
             <input id="set-haptics" type="checkbox" ${prefs.haptics ? 'checked' : ''}>
           </label>
 
-          <label class="toggle-row">
-            <span>面对面平放模式<small>竖屏将顶部对手席 180° 翻转</small></span>
-            <input id="set-f2f" type="checkbox" ${prefs.faceToFace ? 'checked' : ''}>
-          </label>
-          <button type="button" class="settings-link" data-fullscreen><span>进入全屏</span></button>
         </div>
       </div>
     `;
-    const footHtml = `
-      <button type="button" class="dlg-btn primary" id="btn-save-settings">保存设置</button>
-    `;
-    openFolio(layer, { title: '棋桌设置', book: true, bodyHtml, footHtml, closeLabel: '取消',
-      onClose: () => onAudioPreview?.({ music: prefs.music, musicVolume: prefs.musicVolume }) });
+    const footStartHtml = state ? `<nav class="settings-destinations" aria-label="对局导航">
+      <button type="button" class="dlg-btn secondary" id="btn-to-cover">返回封面</button>
+      <button type="button" class="dlg-btn secondary" id="btn-new-game" aria-haspopup="dialog">新开一局</button>
+    </nav>` : '';
+    const footHtml = '<button type="button" class="dlg-btn primary" id="btn-save-settings">保存设置</button>';
+    openFolio(layer, { title: '棋桌设置', book: true, bodyHtml, footHtml, footStartHtml, closeLabel: '取消', onClose: onCancel });
     root.DuelFullscreen?.syncButtons();
-
-    let selFirst = firstOrder;
-    const nameFields = [layer.querySelector('#set-p0'), layer.querySelector('#set-p1')];
-    function syncNames() {
-      nameFields.forEach((input, seat) => {
-        input.disabled = selection.mode === 'ai' && seat === aiSeat;
-        input.value = input.disabled ? Engine.getAiName(selection.aiLevel) : humanNames[seat];
-      });
-    }
-    nameFields.forEach((input, seat) => {
-      input.oninput = () => { humanNames[seat] = input.value; };
-    });
-    syncNames();
-
-    bindModeControls(layer, selection, syncNames);
-    layer.querySelectorAll('#set-first-tabs button').forEach(b => {
-      b.addEventListener('click', () => {
-        selFirst = b.dataset.first;
-        layer.querySelectorAll('#set-first-tabs button').forEach(x => x.classList.toggle('is-on', x === b));
-      });
-    });
     const musicInput = layer.querySelector('#set-music');
     const soundInput = layer.querySelector('#set-sound');
     const volInput = layer.querySelector('#set-vol');
@@ -5783,14 +5815,15 @@ button.res-row-prod { width: 100%; height: 100%; }
 
     function readSettings() {
       return {
-        humanNames: [humanNames[0].trim() || '玩家一', humanNames[1].trim() || '玩家二'],
-        ...selection,
-        firstOrder: selFirst,
+        humanNames: prefs.humanNames.map((name, seat) => {
+          const field = layer.querySelector('#set-p' + seat);
+          return field && !field.disabled ? field.value.trim() || ['玩家一', '玩家二'][seat] : name;
+        }),
         music: musicInput.checked,
         musicVolume: Number(volInput.value) / 100,
         sound: soundInput.checked,
         haptics: layer.querySelector('#set-haptics').checked,
-        faceToFace: layer.querySelector('#set-f2f').checked,
+        faceToFace: layer.querySelector('#set-f2f')?.checked ?? prefs.faceToFace,
       };
     }
     layer.querySelector('#btn-save-settings')?.addEventListener('click', () => {
@@ -5798,26 +5831,18 @@ button.res-row-prod { width: 100%; height: 100%; }
       closeFolio(layer);
       onSave(next);
     });
-    layer.querySelector('#btn-new-game')?.addEventListener('click', () => {
-      const next = readSettings();
-      onAudioPreview?.({ music: prefs.music, musicVolume: prefs.musicVolume });
-      closeFolio(layer);
-      onNewGame(next);
-    });
-    layer.querySelector('#btn-to-cover')?.addEventListener('click', () => {
-      onAudioPreview?.({ music: prefs.music, musicVolume: prefs.musicVolume });
-      closeFolio(layer);
-      onReturnCover();
-    });
+    layer.querySelector('#btn-new-game')?.addEventListener('click', () => onNewGame(readSettings()));
+    layer.querySelector('#btn-to-cover')?.addEventListener('click', () => onReturnCover(readSettings()));
   }
 
-  function confirmNewGame(layer, onConfirm) {
+  function confirmLeaveSettings(layer, { onBack, onDiscard, onSave }) {
     openFolio(layer, {
-      title: '开始新的对局', closeLabel: '保留当前对局',
-      bodyHtml: '<p class="dlg-note">新局将替换当前棋局。</p>',
-      footHtml: '<button class="dlg-btn primary" id="confirm-new-game">开始新局</button>',
+      title: '保存棋桌设置？', closeLabel: '返回设置', onClose: onBack,
+      bodyHtml: '<p class="dlg-note">即将返回封面。当前对局已自动存档。</p>',
+      footHtml: '<button type="button" class="dlg-btn secondary" id="btn-discard-settings">放弃修改</button><button type="button" class="dlg-btn primary" id="btn-save-leave">保存并返回</button>',
     });
-    layer.querySelector('#confirm-new-game').onclick = () => { closeFolio(layer); onConfirm(); };
+    layer.querySelector('#btn-discard-settings').onclick = onDiscard;
+    layer.querySelector('#btn-save-leave').onclick = onSave;
   }
 
   function showCityArchive(layer, state, seat, renderCardHtml, anchor = 0, view = 'cards') {
@@ -6135,7 +6160,7 @@ button.res-row-prod { width: 100%; height: 100%; }
     showRules,
     showSettings,
     showNewGame,
-    confirmNewGame,
+    confirmLeaveSettings,
     showCityArchive,
     showDiscardPile,
     showLog,
@@ -7631,6 +7656,7 @@ SOFTWARE.
   let aiTimer = null;
   let aiRequest = 0;
   let victoryShown = false;
+  let settingsActive = false;
   let inspectedChoiceAnchor = null;
   let justRevealedSlots = new Set();
 
@@ -7671,7 +7697,7 @@ SOFTWARE.
   }
 
   function applyPrefsToDom() {
-    surfaceEl.dataset.faceToFace = prefs.faceToFace ? 'true' : 'false';
+    surfaceEl.dataset.faceToFace = prefs.faceToFace && state?.mode === 'pvp' ? 'true' : 'false';
     Music?.configure({ on: prefs.music, level: prefs.musicVolume });
   }
 
@@ -7945,6 +7971,7 @@ SOFTWARE.
   }
 
   function showCover() {
+    settingsActive = false;
     cancelComputerTurn();
     coverEl.hidden = false;
     coverEl.removeAttribute('inert');
@@ -7954,15 +7981,22 @@ SOFTWARE.
     renderCover();
   }
 
-  function showSurface() {
+  function showSurface(opening = false) {
+    settingsActive = false;
     inspectedChoiceAnchor = null;
     coverEl.hidden = true;
     coverEl.setAttribute('inert', '');
     surfaceEl.hidden = false;
-    surfaceEl.removeAttribute('inert');
+    surfaceEl.inert = opening;
     applyPrefsToDom();
     renderAll();
-    maybeTriggerPendingModalOrAI();
+    if (opening) {
+      Motion.showGameOpening(state.players[state.startSeat].name, () => {
+        surfaceEl.inert = false;
+        $('playfield').focus({preventScroll: true});
+        maybeTriggerPendingModalOrAI();
+      });
+    } else maybeTriggerPendingModalOrAI();
   }
 
   window.addEventListener('pageshow', e => {
@@ -7975,13 +8009,30 @@ SOFTWARE.
     return 0;
   }
 
-  function requestNewGame(nextPrefs) {
-    const begin = () => {
-      if (nextPrefs) { prefs = { ...prefs, ...nextPrefs }; savePrefs(); }
-      startNewGame();
-    };
-    if (state && state.phase !== 'over') Dialogs.confirmNewGame(dialogLayer, begin);
-    else begin();
+  // Rematches start with the current seats, including matches saved before preferences existed.
+  function matchDefaults(match) {
+    if (!match) return prefs;
+    return { ...prefs, mode: match.mode, aiLevel: match.mode === 'ai' ? match.aiLevel : prefs.aiLevel,
+      humanNames: prefs.humanNames.map((name, seat) =>
+        match.mode === 'ai' && seat === match.aiSeat ? name : match.players[seat].name) };
+  }
+
+  function openNewGameDialog({ defaults = matchDefaults(state), onBack, saveSettings = false } = {}) {
+    Dialogs.showNewGame(dialogLayer, defaults, {
+      replacing: Boolean(state && state.phase !== 'over'), saveSettings, onBack,
+      onStart: options => {
+        prefs = { ...defaults, ...options };
+        savePrefs();
+        startNewGame();
+      },
+    });
+  }
+
+  function openVictoryDialog() {
+    victoryShown = true;
+    Dialogs.showVictory(dialogLayer, state, {
+      onNewGame: () => openNewGameDialog({ onBack: openVictoryDialog }),
+    });
   }
 
   function startNewGame() {
@@ -8000,7 +8051,7 @@ SOFTWARE.
     justRevealedSlots = new Set();
     persistGame();
     sfx('paper');
-    showSurface();
+    showSurface(true);
   }
 
   // ---- Action Execution with Physical Flight, Stepped 3D Pawn March & Delta Feedback ----
@@ -8194,18 +8245,14 @@ SOFTWARE.
 
   function maybeTriggerPendingModalOrAI() {
     cancelComputerTurn();
-    if (!state || surfaceEl.hidden) return;
+    if (!state || surfaceEl.hidden || surfaceEl.inert || settingsActive) return;
 
     if (state.phase === 'over') {
       if (!victoryShown) {
-        victoryShown = true;
         const finishedGame = state;
         setTimeout(() => {
-          if (state !== finishedGame || surfaceEl.hidden) return;
-          Dialogs.showVictory(dialogLayer, state, {
-            onNewGame: startNewGame,
-            onInspectBoard: () => renderAll(),
-          });
+          if (state !== finishedGame || surfaceEl.hidden || dialogLayer.firstElementChild || victoryShown) return;
+          openVictoryDialog();
         }, 560);
       }
       return;
@@ -8324,34 +8371,66 @@ SOFTWARE.
 
   function openSettingsDialog() {
     sfx('paper');
-    Dialogs.showSettings(dialogLayer, {
-      state,
-      prefs,
-      onAudioPreview: ({ music, musicVolume }) => {
-        Music?.configure({ on: music, level: musicVolume });
-      },
-      onSave: next => {
-        prefs = { ...prefs, ...next };
-        savePrefs();
-        if (state) {
-          if (state.mode === 'ai' && next.mode === 'ai') {
-            state.aiLevel = Engine.normalizeAiLevel(prefs.aiLevel, 'master');
+    const match = surfaceEl.hidden ? null : state;
+    const initial = matchDefaults(match);
+    settingsActive = true;
+    cancelComputerTurn();
+
+    function save(next) {
+      prefs = { ...prefs, ...next };
+      savePrefs();
+      if (!match) return;
+      for (const player of match.players) {
+        if (match.mode !== 'ai' || player.seat !== match.aiSeat) player.name = next.humanNames[player.seat];
+      }
+      persistGame();
+    }
+
+    function resume() {
+      settingsActive = false;
+      applyPrefsToDom();
+      if (match) maybeTriggerPendingModalOrAI();
+    }
+
+    function changed(next) {
+      return next.humanNames.some((name, seat) => name !== initial.humanNames[seat]) ||
+        ['music', 'musicVolume', 'sound', 'haptics', 'faceToFace'].some(key => next[key] !== initial[key]);
+    }
+
+    function edit(draft, focusId) {
+      Dialogs.showSettings(dialogLayer, {
+        state: match, prefs: draft,
+        onAudioPreview: ({ music, musicVolume }) => Music?.configure({ on: music, level: musicVolume }),
+        onCancel: resume,
+        onSave: next => {
+          save(next);
+          if (match) {
+            renderAll();
+            toolbarEl.querySelector('[data-tool="settings"]')?.focus({preventScroll: true});
           }
-          for (const player of state.players) {
-            player.name = state.mode === 'ai' && player.seat === state.aiSeat
-              ? Engine.getAiName(state.aiLevel)
-              : prefs.humanNames[player.seat];
-          }
-          persistGame();
-          renderAll();
-          maybeTriggerPendingModalOrAI();
-        } else {
-          renderCover();
-        }
-      },
-      onNewGame: requestNewGame,
-      onReturnCover: showCover,
-    });
+          resume();
+        },
+        onNewGame: next => openNewGameDialog({
+          defaults: { ...initial, ...next }, saveSettings: changed(next),
+          onBack: () => edit(next, 'btn-new-game'),
+        }),
+        onReturnCover: next => {
+          const leave = () => {
+            applyPrefsToDom();
+            showCover();
+            $('cover-primary').focus({preventScroll: true});
+          };
+          if (!changed(next)) return leave();
+          Dialogs.confirmLeaveSettings(dialogLayer, {
+            onBack: () => edit(next, 'btn-to-cover'),
+            onDiscard: leave,
+            onSave: () => { save(next); leave(); },
+          });
+        },
+      });
+      if (focusId) $(focusId)?.focus({preventScroll: true});
+    }
+    edit(initial);
   }
 
   function renderConflictBoard() {
@@ -8764,10 +8843,8 @@ SOFTWARE.
         <button type="button" class="act-btn primary" id="dock-show-result">终局计分</button>
         <button type="button" class="act-btn wonder" id="dock-new-game">再来一局</button>
       `;
-      dockEl.querySelector('#dock-show-result')?.addEventListener('click', () => {
-        Dialogs.showVictory(dialogLayer, state, { onNewGame: startNewGame });
-      });
-      dockEl.querySelector('#dock-new-game')?.addEventListener('click', startNewGame);
+      dockEl.querySelector('#dock-show-result')?.addEventListener('click', openVictoryDialog);
+      dockEl.querySelector('#dock-new-game')?.addEventListener('click', () => openNewGameDialog());
       return;
     }
 
@@ -8891,27 +8968,9 @@ SOFTWARE.
       showSurface();
       return;
     }
-    Dialogs.showNewGame(dialogLayer, prefs, state && state.phase !== 'over', options => {
-      prefs = { ...prefs, ...options };
-      savePrefs();
-      startNewGame();
-    });
+    openNewGameDialog();
   });
-  document.querySelector('[data-lobby="setup"]')?.addEventListener('click', () => {
-    sfx('paper');
-    Dialogs.showSettings(dialogLayer, {
-      state: null,
-      prefs,
-      onAudioPreview: ({ music, musicVolume }) => Music?.configure({ on: music, level: musicVolume }),
-      onSave: next => {
-        prefs = { ...prefs, ...next };
-        savePrefs();
-        renderCover();
-      },
-      onNewGame: requestNewGame,
-      onReturnCover: showCover,
-    });
-  });
+  document.querySelector('[data-lobby="setup"]')?.addEventListener('click', openSettingsDialog);
   document.querySelector('[data-lobby="rules"]')?.addEventListener('click', () => {
     sfx('paper');
     Dialogs.showRules(dialogLayer);
