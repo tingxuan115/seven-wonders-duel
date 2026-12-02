@@ -2109,6 +2109,19 @@ button.res-row-prod { width: 100%; height: 100%; }
 .exp-holding { display:inline-flex; gap:.12em; align-items:center; margin-inline-end:.32em; white-space:nowrap; }
 .exp-holding svg { width:1.26em; height:1.26em; vertical-align:middle; }
 .exp-god-card:is(:hover,:focus-visible) { outline:2px solid var(--ochre-deep); outline-offset:1px; }
+.exp-pantheon-spread { display:grid; gap:.45rem; align-items:start; }
+.exp-pantheon-spread .exp-gods { width:100%; margin:0 auto; }
+.exp-city-records { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.36rem .8rem; align-content:start; }
+.exp-city-record { min-width:0; padding-top:.28rem; border-top:1px solid var(--paper-rule); }
+.exp-city-record > b { color:var(--seat0-main); font:750 max(12px,1rem)/1.35 var(--serif); }
+.exp-city-record[data-seat="1"] > b { color:var(--seat1-main); }
+.exp-city-record p,.exp-folio .exp-enki-tokens { margin:.18rem 0 0; font-size:max(11px,.86rem); line-height:1.4; }
+.exp-enki-tokens { grid-column:1/-1; }
+@media (orientation:landscape) and (min-width:555px) {
+  .dlg-panel:has(.exp-pantheon-spread,.exp-chambers) { width:min(100%,max(510px,54rem)); }
+  .exp-pantheon-spread { grid-template-columns:minmax(0,2.35fr) minmax(0,1fr); gap:1rem; }
+  .exp-city-records { grid-template-columns:minmax(0,1fr); gap:.55rem; }
+}
 .exp-seat-empty { justify-content:center; min-height:5.7rem; color:var(--ink-muted); font-family:var(--serif); }
 .exp-seat-empty > svg { width:1.9rem; height:1.9rem; }
 .exp-seat-empty small,.exp-chair > small { font:500 max(11px,.78rem)/1.35 var(--serif); }
@@ -9112,7 +9125,7 @@ SOFTWARE.
       const index = value => actions.findIndex(a => a.value === value);
       const modes = [['p','放置'],['m','移动'],['r','移除']].filter(([key]) => actions.some(a => a.value.startsWith(key)));
       mode ??= modes[0]?.[0];
-      const tabs = modes.length < 2 ? '' : '<div class="mode-tabs exp-board-tabs">'+modes.map(([key,label]) =>
+      const tabs = modes.length < 2 ? '' : '<div class="mode-tabs exp-board-tabs" role="group" aria-label="议会行动">'+modes.map(([key,label]) =>
         '<button type="button" data-influence-mode="'+key+'" class="'+(key===mode?'is-on':'')+'" aria-pressed="'+(key===mode)+'">'+label+'</button>').join('')+'</div>';
       const remaining = 12 - R.held(s,s.turn);
       let prompt = mode==='r' ? '点选议席，移除对手一枚影响力。' : '点选议席放置影响力，手中余 '+remaining+' 枚。';
@@ -9152,8 +9165,10 @@ SOFTWARE.
       const god = s.ext.pantheon[position], player = s.players[viewer];
       const canAct = !god.used && s.phase==='play' && viewer===s.turn;
       const coins = '<span class="exp-unit">国库 '+player.coins+' 金</span>'+(player.reserve ? ' · <span class="exp-unit">神币 '+player.reserve+' 枚</span>' : '');
+      const enki = god.id==='enki' && !god.used && s.ext.enki?.length
+        ? '<p>可取得 '+s.ext.enki.map(id=>'<span class="exp-unit">'+R.name(id)+'</span>').join('、')+'</p>' : '';
       const detail = `<div class="exp-god-detail"><img src="${art(god.id)}" alt=""><div>
-        <p>${X.gods[god.id][1]}</p>
+        <p>${X.gods[god.id][1]}</p>${enki}
         <p>${god.used?'已祈请':'<span class="exp-unit">本席费用 '+R.price(s,viewer,position)+' 金</span> · '+coins}</p></div></div>`;
       const offerings = !canAct || !player.offerings.length ? '' :
         '<div class="exp-offerings" role="group" aria-label="献上的祭品"><b>献上祭品</b>'+player.offerings.map((n,k)=>
@@ -9206,19 +9221,22 @@ SOFTWARE.
       const legal=s.phase==='play'&&s.turn===viewer?E.expansionActions(s):[];
       const p=s.players[viewer],x=s.ext;
       let body='';
-      if(x.pantheon && x.chambers) body+='<div class="exp-board-tabs mode-tabs" aria-label="扩展棋盘">'+[['pantheon','万神殿'],['agora','议会']].map(([id,label])=>'<button type="button" data-board-tab="'+id+'" aria-pressed="'+(id===tab)+'" class="'+(id===tab?'is-on':'')+'">'+label+'</button>').join('')+'</div>';
+      if(x.pantheon && x.chambers) body+='<div class="exp-board-tabs mode-tabs" role="group" aria-label="扩展棋盘">'+[['pantheon','万神殿'],['agora','议会']].map(([id,label])=>'<button type="button" data-board-tab="'+id+'" aria-pressed="'+(id===tab)+'" class="'+(id===tab?'is-on':'')+'">'+label+'</button>').join('')+'</div>';
       if(x.pantheon && tab==='pantheon') {
-        body+=pantheon(s,viewer);
+        body+='<div class="exp-pantheon-spread">'+pantheon(s,viewer)+'<div class="exp-city-records">';
         for (const city of s.players) {
           const families=[...new Set(city.myths)].map(m=>{
             const count=city.myths.filter(v=>v===m).length;
             return '<span class="exp-holding">'+icons.mythology(m)+X.myths[m]+(count>1?' ×'+count:'')+'</span>';
           }).join('');
           const offerings=city.offerings.map(n=>'<span class="exp-holding">'+icons.ui('offering')+n+'</span>').join('');
-          body+='<p class="exp-city-line"><b>'+esc(city.name)+'</b> · 神话 '+(families||'无')+' · 祭品 '+(offerings||'无')+(city.reserve?' · 神币 '+city.reserve:'')+'</p>';
+          const gods=city.gods.map(id=>'<span class="exp-unit">'+R.name(id)+'</span>').join('、');
+          body+='<section class="exp-city-record" data-seat="'+city.seat+'"><b>'+esc(city.name)+'</b><p>神话 '+(families||'无')+'</p><p>祭品 '+(offerings||'无')+(city.reserve?' · <span class="exp-unit">神币 '+city.reserve+'</span>':'')+'</p>'+(gods?'<p>'+gods+'</p>':'')+'</section>';
         }
-        if(x.enki && s.age>=2 && x.pantheon.some(g=>g?.id==='enki'&&!g.used)) body+='<p>恩基 · '+x.enki.map(R.name).join('、')+'</p>';
-        for(const pl of s.players) if(pl.gods.length) body+='<p>'+esc(pl.name)+' · '+pl.gods.map(R.name).join('、')+'</p>';
+        if(x.enki?.length && s.age>=2 && x.pantheon.some(g=>g?.id==='enki'&&!g.used)) {
+          body+='<p class="exp-enki-tokens"><b>恩基</b> · '+x.enki.map(id=>'<span class="exp-unit">'+R.name(id)+'</span>').join('、')+'</p>';
+        }
+        body+='</div></div>';
       }
       if(x.chambers && tab==='agora') {
         body+=senate(s);
