@@ -2428,11 +2428,13 @@ button.exp-chair:disabled { opacity:.7; }
   }
   #toolbar .tool-btn { width: max(24px, 2.1rem); height: max(24px, 2.1rem); }
   .progress-bar {
-    grid-area: seals; display: grid; grid-template-rows: repeat(19,minmax(0,1fr));
+    /* Five equal slots occupy the middle fifteen of the military track's nineteen cells. */
+    grid-area: seals; display: grid; grid-template-rows: repeat(5,minmax(0,1fr));
     grid-template-columns: minmax(0,1fr); align-items: stretch; min-height: 0;
-    align-self: center; height: calc(100% - 2 * var(--rail-inset)); width:100%; padding:0; gap:0;
+    align-self: center; height: calc((100% - 2 * var(--rail-inset)) * 15 / 19);
+    width:100%; padding:0; gap:0;
   }
-  .progress-bar > * { grid-column:1; grid-row:var(--seal-line) / span 3; }
+  .progress-bar > * { grid-column:1; grid-row:auto; }
   .ptoken, .ptoken-empty {
     place-self: center; width: 100%; height: min(100%, max(34px, 3.7rem));
     min-height: 0; padding: 0; justify-content: center;
@@ -2604,9 +2606,13 @@ button.exp-chair:disabled { opacity:.7; }
   .dock-card-summary { width: 100%; margin-right: 0; padding: .05rem .18rem .05rem .08rem; }
   .dock-swatch { height: 1.3rem; }
   .dock-actions { width: 100%; display: grid; grid-template-columns: 1.35fr 1fr .95fr auto; gap: .24rem; }
-  #surface[data-with-expansions] #action-dock { --dock-h: max(46px,4.3rem); }
+  #surface[data-with-expansions] #action-dock {
+    --action-height: 28px;
+    /* Reserve both summary lines, their padding and the button row before a card is selected. */
+    --dock-h: calc(var(--action-height) + 2.55rem);
+  }
   #action-dock .dock-actions:has(#dock-plot) { grid-template-columns: 1.1fr 1fr 1fr 1.15fr .65fr; }
-  #surface[data-with-expansions] .dock-actions .act-btn { min-height: 28px; padding-inline: .15rem; font-size: max(10px,.82rem); }
+  #surface[data-with-expansions] .dock-actions .act-btn { min-height: var(--action-height); padding-inline: .15rem; font-size: max(10px,.82rem); }
   .act-btn { min-height: 1.96rem; padding: .18rem .3rem; font-size: .74rem; }
 }
 
