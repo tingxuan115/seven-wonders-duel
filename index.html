@@ -14,6 +14,7 @@
   <style>:root {
   --age-card-ratio: calc(160 / 246);
   --card-corner: 6% / 3.96%;
+  --age-card-shadow: 0 2px 4px -1px rgb(32 32 32 / .19);
   --disc-outline: circle(46%);
   color-scheme: light;
   --inscription: "Duel Inscription", var(--serif);
@@ -542,6 +543,7 @@ button.res-row-prod { width: 100%; height: 100%; }
 
 }
 /* Hand-Cut Pigment Strip Button to Open Full 7-Color City Archive */
+.dcard-sci-combo.is-military { background:var(--ink-red-deep); }
 .city-archive-pill {
   position: relative; isolation: isolate; width: 100%; flex: none;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .22rem;
@@ -783,35 +785,34 @@ button.res-row-prod { width: 100%; height: 100%; }
    AUTHENTIC 7 WONDERS: DUEL HAND-CUT CARDSTOCK ANATOMY
    ============================================================================ */
 .dcard {
-  position: relative; width: 100%; height: 100%; border-radius: var(--card-corner); overflow: hidden;
+  position: relative; width: 100%; height: 100%; border-radius: var(--card-corner);
   padding: 0;
   display: flex; flex-direction: column;
   container-type: inline-size;
-  box-shadow: var(--paper-edge);
+  box-shadow: var(--age-card-shadow);
 }
 .dcard-inner {
-  position: relative; flex: 1; min-height: 0; border-radius: inherit; overflow: hidden;
+  position: relative; flex: 1; min-height: 0;
   display: flex; flex-direction: column;
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .pcard.has-polish .dcard::after {
     content: ""; position: absolute; z-index: 4; pointer-events: none;
-    top: -18%; bottom: -18%; left: 0; width: 54%;
-    background: linear-gradient(90deg, transparent, rgb(255 255 255 / .11) 32%,
-      rgb(255 255 255 / .30) 53%, rgb(255 255 255 / .085) 72%, transparent);
-    transform: translateX(-150%) skewX(-12deg);
+    inset:0; border-radius:inherit;
+    background:linear-gradient(102deg, transparent 8%, rgb(255 255 255 / .11) 32%,
+      rgb(255 255 255 / .30) 53%, rgb(255 255 255 / .085) 72%, transparent 92%) -150% 0 / 54% 100% no-repeat;
     animation: card-polish 7.7s ease-in-out infinite;
     animation-delay: calc(.2s + var(--x) * .17s + var(--row) * .14s);
   }
   @keyframes card-polish {
-    0% { transform: translateX(-150%) skewX(-12deg); }
-    47%, 100% { transform: translateX(245%) skewX(-12deg); }
+    0% { background-position:-150% 0; }
+    47%, 100% { background-position:245% 0; }
   }
 }
 .pcard.is-selected .dcard {
   outline: 0;
-  box-shadow: 0 7px 16px rgba(38, 26, 12, 0.3);
+  box-shadow: 0 6px 13px -2px rgb(32 32 32 / .24);
 }
 
 /* Authentic 7 Wonders: Duel Palette */
@@ -827,7 +828,8 @@ button.res-row-prod { width: 100%; height: 100%; }
 
 /* The illustration meets the effect band and the title directly on every printed face. */
 .dcard-head {
-  flex: none; height: calc(26% - 1px); min-height: 0;
+  position: relative; z-index: 3; flex: none; height: calc(26% - 1px); min-height: 0;
+  border-radius:6cqi 6cqi 0 0;
   background: var(--c-head);
   color: var(--c-ink);
   display: flex; align-items: center; justify-content: center; gap: .18rem;
@@ -867,12 +869,13 @@ button.res-row-prod { width: 100%; height: 100%; }
 
 /* Classical Artwork Body */
 .dcard-body {
-  position: relative; flex: 1; min-height: 0; overflow: hidden;
-  background: #5b4b3a;
+  position: relative; flex: 1; min-height: 0; margin:1px;
 }
-.dcard-body img {
-  display: block; width: 100%; height: 100%; object-fit: cover;
-  filter: contrast(1.04) saturate(1.05);
+/* Print to the full card width and slightly under each band. Only the two bands
+   have rounded corners, so no nested rounded clip crosses the illustration. */
+.dcard-body::before {
+  content:""; position:absolute; inset:-1.2px -1px; pointer-events:none;
+  background:var(--card-art) center / cover no-repeat;
 }
 .cost-pip {
   display: inline-flex; align-items: center; gap: .08rem;
@@ -907,6 +910,7 @@ button.res-row-prod { width: 100%; height: 100%; }
 /* Authentic Ivory Parchment Bottom Cartouche Nameplate */
 .dcard-name {
   position: relative; z-index: 3; flex: none;
+  border-radius:0 0 6cqi 6cqi;
   height: calc(18% - 1px); padding: 1px 2%; text-align: center;
   background: #f1e5c9;
   font-family: var(--serif); font-weight: 750; color: #24160a;
@@ -923,7 +927,7 @@ button.res-row-prod { width: 100%; height: 100%; }
   width: 100%; height: 100%; border-radius: var(--card-corner);
   border: 0;
   background: var(--back-tone) var(--back-art) center / contain no-repeat;
-  box-shadow: var(--paper-edge);
+  box-shadow: var(--age-card-shadow);
 }
 .pcard.is-facedown { filter: none; }
 
@@ -1919,6 +1923,7 @@ button.res-row-prod { width: 100%; height: 100%; }
 .chain-price { color: var(--ink-green-deep); }
 .card-context { margin: 0; color: var(--ink-muted); font: 550 max(10px,.84rem)/1.4 var(--serif); }
 .card-outcome { margin: 0; color: var(--ink); font: 650 max(12px,1.03rem)/1.4 var(--serif); }
+.card-context-note { margin:.35rem 0 .55rem; color:var(--ink-green-deep); font:650 max(11px,.94rem)/1.4 var(--serif); }
 .card-inspect-notes { min-width: 0; }
 .card-inspect-notes .detail-kv { gap: .4rem; font-size: max(10px,.9rem); }
 .card-inspect-notes .detail-kv::after { content: none; }
@@ -1938,12 +1943,17 @@ button.res-row-prod { width: 100%; height: 100%; }
 .dlg-panel:has(.archive-nav) { width: min(100%,55rem); }
 .archive-nav > small { font: 500 max(10px,.75rem)/1.25 var(--serif); color: var(--ink-muted); }
 .archive-counts {
-  display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: .1rem;
+  display: grid; grid-template-columns: repeat(var(--suit-count),minmax(0,1fr)); gap: .1rem;
   margin: .32rem 0 .65rem; padding: .32rem 0 .48rem;
   background: var(--img-ink-rule) center bottom / 100% 4px no-repeat;
 }
 .archive-counts dt { display: flex; justify-content: center; align-items: center; gap: .23rem; font: 600 max(10px,.82rem)/1.3 var(--serif); }
 .archive-counts dd { margin: .15rem 0 0; text-align: center; font: 750 max(15px,1.45rem)/1 var(--digits); color: var(--ink); }
+@media (max-width:400px) {
+  .archive-counts:has([data-count-color="senator"]) { grid-template-columns:repeat(4,minmax(0,1fr)); row-gap:.24rem; }
+  .archive-counts:has([data-count-color="senator"]) > div { display:flex; justify-content:center; align-items:baseline; gap:.25rem; }
+  .archive-counts:has([data-count-color="senator"]) dd { margin:0; }
+}
 @media (orientation: landscape) {
   .archive-counts > div { display: flex; align-items: baseline; justify-content: center; gap: .35rem; }
   .archive-counts dd { margin: 0; }
@@ -2086,6 +2096,27 @@ button.exp-seat-empty:disabled { opacity:.65; }
 .exp-offerings button::after { content:"✓"; visibility:hidden; }
 .exp-offerings button[aria-pressed="true"]::after { visibility:visible; }
 .exp-settlement { font-weight:700; }
+.guard-choice { max-width:35rem; margin:auto; }
+.guard-ends,.guard-stepper { display:flex; align-items:center; justify-content:space-between; gap:.5rem; }
+.guard-ends { color:var(--seat0-main); font:700 max(12px,1rem)/1.4 var(--serif); }
+.guard-ends span:last-child { color:var(--seat1-main); }
+.guard-ends small { color:var(--ink-muted); font-weight:500; }
+.guard-scale { position:relative; height:4.7rem; min-height:54px; }
+.guard-ticks { position:absolute; inset:44% 0 auto; height:.7rem; display:grid; grid-template-columns:repeat(19,1fr);
+  border-block:1px solid #a59578; background:linear-gradient(90deg,#b6c8c5,#e6d9bb 50%,#d7b29a); }
+.guard-ticks i { border-inline-end:1px solid #8d765b80; }
+.guard-ticks .is-zero { background:#a18453; }
+.guard-pawn,.guard-target { position:absolute; left:calc((var(--cell) + 9.5) * 100% / 19); transform:translateX(-50%); pointer-events:none; }
+.guard-pawn { bottom:56%; }
+.guard-target { --cell:var(--guard-cell); top:55%; }
+.guard-pawn svg,.guard-target svg { display:block; width:1.7rem; height:1.7rem; min-width:16px; min-height:16px; }
+.guard-scale input { appearance:none; position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; }
+.guard-scale input::-webkit-slider-thumb { appearance:none; width:calc(100% / 19); height:36px; }
+.guard-scale input::-moz-range-thumb { width:calc(100% / 19); height:36px; border:0; }
+.guard-scale:focus-within { outline:2px solid var(--ink-green); outline-offset:2px; }
+.guard-stepper { justify-content:center; margin:.45rem 0; }
+.guard-stepper output { min-width:6.5em; text-align:center; font:700 max(13px,1.05rem)/1.4 var(--serif); }
+.guard-stepper button { min-width:36px; min-height:34px; font-size:1.25rem; }
 
 /* Council seats are leaves in the same ledger as the cities. Coloured cubes carry the count. */
 .exp-chambers { grid-template-columns:repeat(3,minmax(0,1fr)); margin:.45rem 0 .65rem; }
@@ -2107,6 +2138,8 @@ button.exp-seat-empty:disabled { opacity:.65; }
 button.exp-chair:not(:disabled)::after { content:""; position:absolute; bottom:0; left:9%; width:82%; height:3px; background:var(--ink-green); mask:var(--mask-strip) center/100% 100%; }
 button.exp-chair:disabled { opacity:.7; }
 .exp-chair[aria-pressed="true"] { outline:2px solid var(--ink-green); outline-offset:-2px; }
+.exp-chair[data-decree-source] { outline:1px dashed var(--ochre-deep); outline-offset:-2px; }
+.exp-chair-record > span { display:inline-block; max-width:100%; vertical-align:top; text-wrap:balance; }
 .exp-exchange-grid { grid-template-columns:repeat(auto-fill,minmax(5.5rem,1fr)); margin:.5rem 0; align-items:start; }
 .exp-exchange-grid button { position:relative; }
 .exp-exchange-grid [aria-pressed="true"] { outline:2px solid var(--ink-green); outline-offset:2px; }
@@ -3440,6 +3473,10 @@ button.exp-chair:disabled { opacity:.7; }
   const owner = c => c.cubes[0] === c.cubes[1] ? -1 : Number(c.cubes[1] > c.cubes[0]);
   const decree = (s,seat,id) => Boolean(s.ext?.chambers?.some(c=>owner(c)===seat && c.decrees.includes(id)));
   const held = (s,seat) => s.ext.chambers.reduce((sum,c)=>sum+c.cubes[seat],0);
+  function shieldTransfer(before, after) {
+    if (before === after) return null;
+    return {seat: after === -1 ? 1-before : after, shields: before !== -1 && after !== -1 ? 2 : 1};
+  }
   // A revealed decree stays public when it moves, even when stacked with a face-down decree.
   function isDecreeVisible(state, id) {
     const { openDecrees, chambers } = state.ext;
@@ -3608,7 +3645,7 @@ button.exp-chair:disabled { opacity:.7; }
         if (winners[winner]) checkScience(state, winner);
       }
     }
-    function resolveMilitaryTokens(s, seat, values) {
+    function resolveMilitaryTokens(s, seat, values, events) {
       if (!values.length) return 0;
       if (s.ext?.chambers) {
         // Insert all crossed zones together, preserving their order along the track.
@@ -3623,9 +3660,10 @@ button.exp-chair:disabled { opacity:.7; }
         total += loss;
         log(s, `${value === 2 ? '军事劫掠' : '军事重创'}：${opponent.name} 失去 ${loss} 金币。`);
       }
+      events.push({kind:'loot',victim:1-seat,coins:total});
       return total;
     }
-    function checkSenate(s,before) {
+    function checkSenate(s,before,events) {
       const x=s.ext;
       const open = rememberDecrees(s);
       for (const chamber of x.chambers) {
@@ -3642,26 +3680,24 @@ button.exp-chair:disabled { opacity:.7; }
       }
       const after=x.chambers.find(c=>c.decrees.includes('shield'));
       const now=after?owner(after):-1;
-      if (now!==before) {
-        if(before!==-1) military(s,1-before,1);
-        if(now!==-1 && s.phase!=='over') military(s,now,1);
-      }
+      const shift=shieldTransfer(before,now);
+      if (shift) military(s,shift.seat,shift.shields,events);
     }
     function draft(s,events) {
       for(const ev of events) {
         if(ev.wonderId==='knossos') s.ext.queue.push(task('place',ev.seat));
         if(ev.wonderId==='curia') s.ext.queue.push(task('draw',ev.seat));
       }
-      if(s.ext.queue.length) {s.ext.resume={phase:s.phase,turn:s.turn}; drain(s);}
+      if(s.ext.queue.length) {s.ext.resume={phase:s.phase,turn:s.turn}; drain(s,events);}
     }
-    function beginEnd(s,seat,extra) {
+    function beginEnd(s,seat,extra,events) {
       if(!s.ext) return false;
       if(!s.ext.queue.length && !s.ext.resume) return false;
       if(!s.ext.resume) s.ext.resume={finish:true,seat,extra};
       else if(extra && s.ext.resume.finish) s.ext.resume.extra=true;
-      drain(s); return true;
+      drain(s,events); return true;
     }
-    function drain(s) {
+    function drain(s,events) {
       while(s.ext.queue.length && s.phase!=='over') {
         const t=s.ext.queue[0];
         s.turn=t.seat;
@@ -3676,14 +3712,14 @@ button.exp-chair:disabled { opacity:.7; }
         const opts=choices(s,t);
         if(opts.length) {s.phase='expansion'; s.pending={type:'expansion',seat:t.seat}; return;}
         s.ext.queue.shift();
-        if(['mars','half','embezzle','reveal','settleExchange'].includes(t.kind)) execute(s,t,'');
+        if(['mars','half','embezzle','reveal','settleExchange'].includes(t.kind)) execute(s,t,'',events);
       }
       if(s.phase==='over') return;
       const r=s.ext.resume; s.ext.resume=null; s.pending=null;
-      if(r.finish) {s.phase='play'; advance(s,r.seat,r.extra);}
+      if(r.finish) {s.phase='play'; advance(s,r.seat,r.extra,events);}
       else {
         s.phase=r.phase;s.turn=r.turn;
-        if(s.phase==='play'&&s.age && s.pyramid.every(n=>n.taken)) advance(s,s.turn,false);
+        if(s.phase==='play'&&s.age && s.pyramid.every(n=>n.taken)) advance(s,s.turn,false,events);
       }
     }
     function godChoices(s,t) {
@@ -3772,8 +3808,8 @@ button.exp-chair:disabled { opacity:.7; }
     function scienceGain(s,seat,symbol) {
       if(!checkScience(s,seat)&&scienceCounts(s.players[seat])[symbol]===2) queue(s,seat,['pair']);
     }
-    function buildFree(s,seat,id) {
-      const eff=cardBuilt(s,seat,D.CARD_BY_ID[id]);
+    function buildFree(s,seat,id,events) {
+      const eff=cardBuilt(s,seat,D.CARD_BY_ID[id],{},events);
       if(eff.pairTriggered) queue(s,seat,['pair']);
       log(s,s.players[seat].name+' 免费建造【'+name(id)+'】。');
     }
@@ -3806,13 +3842,17 @@ button.exp-chair:disabled { opacity:.7; }
           x.chambers[j].cubes[seat]++;
           log(s, `${p.name} 将一枚影响力从${chair(i)}移至${chair(j)}。`);
         }
-        checkSenate(s,shieldOwner);
+        checkSenate(s,shieldOwner,events);
       } else if(kind==='draw') {
         const [id,pos]=value.split('/');p.plots.push({id});
         const rest=t.ids.filter(c=>c!==id); if(pos==='top') x.plots.unshift(...rest);else x.plots.push(...rest);
       } else if(kind==='nominate') {
         remove(x.decks[t.myth],value);queue(s,seat,['seatGod'],{id:value});
-      } else if(kind==='seatGod') x.pantheon[Number(value)]={id:t.id,placedBy:seat};
+      } else if(kind==='seatGod') {
+        x.pantheon[Number(value)]={id:t.id,placedBy:seat};
+        const family=Object.keys(X.families).find(key=>X.families[key].includes(t.id));
+        log(s,`${p.name} 将${X.myths[family]}神系安置在第 ${Number(value)+1} 神位。`);
+      }
       else if(kind==='theater') queue(s,seat,['theaterPick'],{myth:value});
       else if(kind==='order') {const deck=x.decks[t.myth];remove(deck,value);deck.unshift(value);}
       else if(kind==='gate'||kind==='theaterPick') {
@@ -3824,7 +3864,7 @@ button.exp-chair:disabled { opacity:.7; }
       else if(kind==='nisaba') {p.snake=value;scienceGain(s,seat,D.CARD_BY_ID[value].science);}
       else if(kind==='baal') p.cards.push(remove(o.cards,value));
       else if(kind==='blue'||kind==='yellow') s.discard.push(remove(o.cards,value));
-      else if(kind==='hades') buildFree(s,seat,remove(s.discard,value));
+      else if(kind==='hades') buildFree(s,seat,remove(s.discard,value),events);
       else if(kind==='isis') queue(s,seat,['freeWonder'],{card:value});
       else if(kind==='freeWonder') freeWonder(s,seat,Number(value),remove(s.discard,t.card),events);
       else if(['zeus','rear','discard','discardOptional'].includes(kind)) {
@@ -3832,7 +3872,7 @@ button.exp-chair:disabled { opacity:.7; }
         node.taken=true;
         const placement = collect(s, node, seat, log);
         queue(s, seat, ['reveal']);
-        if (kind==='rear') buildFree(s,seat,node.cardId);
+        if (kind==='rear') buildFree(s,seat,node.cardId,events);
         else {
           s.discard.push(node.cardId);
           log(s,`${p.name} 借【${kind==='zeus'?'宙斯':'局势突变'}】弃置了【${name(node.cardId)}】。`);
@@ -3861,11 +3901,16 @@ button.exp-chair:disabled { opacity:.7; }
           s.wondersBuiltTotal--;
           log(s, `【${name(w.id)}】${kind==='anubis'?'可重新建造':'移出游戏'}${foundation?'，奠基牌【'+name(foundation)+'】进入弃牌堆':''}。`);
         }
-      } else if(kind==='mars') military(s,seat,2);
-      else if(kind==='minerva') x.guard=Number(value);
+      } else if(kind==='mars') military(s,seat,2,events);
+      else if(kind==='minerva') {
+        x.guard=Number(value);
+        log(s,`${p.name} 将密涅瓦守卫放在军事轨道 ${x.guard} 格。`);
+      }
       else if(kind==='neptune'||kind==='trident') {
         s.lootTriggered[value]=true;
-        if(kind==='neptune') queue(s,seat,['trident']);else resolveMilitaryTokens(s,seat,[Number(value.slice(-1))]);
+        const side=value[1]==='0'?'蓝方':'红方',zone=value.endsWith('2')?'近区':'远区';
+        log(s,`${p.name} ${kind==='neptune'?'移除':'执行'}了${side}${zone}的军事标记。`);
+        if(kind==='neptune') queue(s,seat,['trident']);else resolveMilitaryTokens(s,seat,[Number(value.slice(-1))],events);
       } else if(kind==='half') {const n=Math.ceil(o.coins/2);o.coins-=n;p.coins+=n;}
       else if(kind==='embezzle') {p.coins+=held(s,seat);o.coins=Math.max(0,o.coins-held(s,1-seat));}
       else if(kind==='pair'||kind==='box') grant(s,seat,value,kind==='pair',t.fromExchange);
@@ -3875,7 +3920,7 @@ button.exp-chair:disabled { opacity:.7; }
         p.plots.find(plot=>plot.id==='obscure').locked = value;
         log(s, pool===s.boxTokens ? p.name+' 封存了一枚盒中发展标记。' : p.name+' 封存了【'+name(value)+'】。');
       }
-      else if(kind==='removed') buildFree(s,seat,remove(x.removed,value));
+      else if(kind==='removed') buildFree(s,seat,remove(x.removed,value),events);
       else if(kind==='swap') {
         const [take,give]=value.split('/');
         const changes = previewExchange(s,seat,take,give);
@@ -3897,7 +3942,7 @@ button.exp-chair:disabled { opacity:.7; }
         const [i,k,j]=value.split('/').map(Number);
         const [id] = x.chambers[i].decrees.splice(k,1);
         x.chambers[j].decrees.push(id);
-        checkSenate(s,shieldOwner);
+        checkSenate(s,shieldOwner,events);
         log(s, `${p.name} 将${isDecreeVisible(s,id)?'【'+X.decrees[id]+'】':'一项未公开法令'}从${chair(i)}移至${chair(j)}。`);
       } else if(kind==='curia') fire(s,seat,Number(value));
     }
@@ -3907,11 +3952,11 @@ button.exp-chair:disabled { opacity:.7; }
       const x=s.ext,seat=s.turn,p=s.players[seat];
       if(a.type==='exp_choice') {
         const t=x.queue.shift();execute(s,t,a.value,events);
-        if(s.phase==='expansion') drain(s);
+        if(s.phase==='expansion') drain(s,events);
         return;
       }
       if(a.type==='trigger') {
-        x.triggered=true;x.resume={phase:'play',turn:seat};fire(s,seat,a.plot);drain(s);
+        x.triggered=true;x.resume={phase:'play',turn:seat};fire(s,seat,a.plot);drain(s,events);
 
         return;
       }
@@ -3925,11 +3970,11 @@ button.exp-chair:disabled { opacity:.7; }
         p.offerings=p.offerings.filter((_,i)=>!((a.mask>>i)&1));
         const g=x.pantheon[a.position];g.used=true;gainGod(s,seat,g.id);
       }
-      advance(s,seat,false);
+      advance(s,seat,false,events);
     }
     return {actions,apply,draft,beginEnd,resolveMilitaryTokens,choices,previewExchange};
   }
-  const api={enabled,markedSlots,name,chair,owner,decree,isDecreeVisible,held,purse,spend,setup,startAge,collect,price,invocationCost,queue,scores,science,rules,recoverSabotagedFoundation};
+  const api={enabled,markedSlots,name,chair,owner,decree,isDecreeVisible,held,shieldTransfer,purse,spend,setup,startAge,collect,price,invocationCost,queue,scores,science,rules,recoverSabotagedFoundation};
   root.DuelExpansions=api;
   if(typeof module!=='undefined') module.exports=api;
 })(globalThis);
@@ -4574,6 +4619,10 @@ button.exp-chair:disabled { opacity:.7; }
 
   // ---- Effect Resolution Helpers ----
 
+  function cardShields(player, card) {
+    return card.shields ? card.shields + Number(card.color==='red' && hasToken(player,'strategy')) : 0;
+  }
+
   function militaryAdvance(state, seat, shields) {
     const direction = seat === 0 ? 1 : -1;
     const guard = state.ext?.guard;
@@ -4583,26 +4632,31 @@ button.exp-chair:disabled { opacity:.7; }
     return { blocked, position: Math.max(-9, Math.min(9, state.military + direction * steps)) };
   }
 
-  function applyMilitary(state, seat, shields) {
+  function applyMilitary(state, seat, shields, events) {
     if (!shields || shields <= 0) return { militaryWin: false, lootLost: 0 };
     const opp = state.players[1 - seat];
     const previous = state.military;
     const move = militaryAdvance(state, seat, shields);
     state.military = move.position;
-    if (move.blocked) delete state.ext.guard;
+    if (move.blocked) {
+      delete state.ext.guard;
+      events.push({kind:'guard',position:move.position});
+      pushLog(state,`密涅瓦守卫挡住推进，冲突棋子停在 ${move.position} 格。`);
+    }
     if (state.players[seat].tokens.includes('poliorcetics')) {
       opp.coins = Math.max(0, opp.coins - Math.abs(move.position - previous));
     }
-    const advance = state.military * (seat === 0 ? 1 : -1);
+    const direction=seat===0?1:-1;
+    const start=previous*direction, advance=state.military*direction;
     const claimed = [];
     for (const [threshold, value] of [[3, 2], [6, 5]]) {
       const key = 'p' + (1 - seat) + '_' + value;
-      if (advance >= threshold && !state.lootTriggered[key]) {
+      if (start < threshold && advance >= threshold && !state.lootTriggered[key]) {
         state.lootTriggered[key] = true;
         claimed.push(value);
       }
     }
-    const lootLost = expansion.resolveMilitaryTokens(state, seat, claimed);
+    const lootLost = expansion.resolveMilitaryTokens(state, seat, claimed, events);
     if (advance < 9) return { militaryWin: false, lootLost };
     state.phase = 'over';
     state.pending = null;
@@ -4652,7 +4706,7 @@ button.exp-chair:disabled { opacity:.7; }
     }
   }
 
-  function applyCardBuiltEffects(state, seat, card, { freeByChain = false, isMausoleum = false } = {}) {
+  function applyCardBuiltEffects(state, seat, card, { freeByChain = false } = {}, events) {
     const player = state.players[seat];
     player.cards.push(card.id);
     if(state.ext?.chambers) {
@@ -4698,11 +4752,8 @@ button.exp-chair:disabled { opacity:.7; }
 
     // Military shields (+ Strategy token for red cards)
     if (card.shields) {
-      let shields = card.shields;
-      if (card.color === 'red' && hasToken(player, 'strategy')) {
-        shields += 1;
-      }
-      const res = applyMilitary(state, seat, shields);
+      const shields = cardShields(player,card);
+      const res = applyMilitary(state, seat, shields, events);
       if (res.militaryWin) return { ended: true, pairTriggered: false };
     }
 
@@ -4721,12 +4772,12 @@ button.exp-chair:disabled { opacity:.7; }
     return { ended: false, pairTriggered, urbanismGain };
   }
 
-  function advanceTurnOrAge(state, actorSeat, extraTurn) {
+  function advanceTurnOrAge(state, actorSeat, extraTurn, events) {
     if (state.phase === 'over') return;
-    if (expansion.beginEnd(state, actorSeat, extraTurn)) return;
+    if (expansion.beginEnd(state, actorSeat, extraTurn, events)) return;
     // Resolve the played card (and any private choices) before turning up its neighbours.
     revealUncoveredCards(state, actorSeat);
-    if (expansion.beginEnd(state, actorSeat, extraTurn)) return;
+    if (expansion.beginEnd(state, actorSeat, extraTurn, events)) return;
     if (state.ext) {
       extraTurn = extraTurn || state.ext.replay;
       delete state.ext.replay;
@@ -4860,7 +4911,7 @@ button.exp-chair:disabled { opacity:.7; }
       grantProgressToken(state, seat, action.tokenId, true);
       events.push({ kind: 'token', seat, tokenId: action.tokenId });
       if (state.phase !== 'over') {
-        advanceTurnOrAge(state, seat, extraTurnAfter);
+        advanceTurnOrAge(state, seat, extraTurnAfter, events);
       }
       return;
     }
@@ -4873,7 +4924,7 @@ button.exp-chair:disabled { opacity:.7; }
       grantProgressToken(state, seat, action.tokenId, false);
       events.push({ kind: 'token', seat, tokenId: action.tokenId });
       if (state.phase !== 'over') {
-        advanceTurnOrAge(state, seat, extraTurnAfter);
+        advanceTurnOrAge(state, seat, extraTurnAfter, events);
       }
       return;
     }
@@ -4891,7 +4942,7 @@ button.exp-chair:disabled { opacity:.7; }
       state.discard.push(action.cardId);
       pushLog(state, `${state.players[seat].name} 摧毁了对手的【${CARD_BY_ID[action.cardId].name}】。`);
       events.push({ kind: 'destroy', seat, cardId: action.cardId });
-      advanceTurnOrAge(state, seat, extraTurnAfter);
+      advanceTurnOrAge(state, seat, extraTurnAfter, events);
       return;
     }
 
@@ -4906,7 +4957,7 @@ button.exp-chair:disabled { opacity:.7; }
       pushLog(state, `${state.players[seat].name} 借【摩索拉斯陵墓】从弃牌堆免费建成【${card.name}】！`);
       events.push({ kind: 'build', seat, cardId, fromDiscard: true });
 
-      const eff = applyCardBuiltEffects(state, seat, card, { freeByChain: false, isMausoleum: true });
+      const eff = applyCardBuiltEffects(state, seat, card, {}, events);
       if (eff.ended) return;
       if (eff.pairTriggered) {
         state.phase = 'choose_token';
@@ -4914,7 +4965,7 @@ button.exp-chair:disabled { opacity:.7; }
         state.pending = { type: 'choose_token', seat, extraTurnAfter };
         return;
       }
-      advanceTurnOrAge(state, seat, extraTurnAfter);
+      advanceTurnOrAge(state, seat, extraTurnAfter, events);
       return;
     }
 
@@ -4937,7 +4988,7 @@ button.exp-chair:disabled { opacity:.7; }
       state.turnCount++;
       pushLog(state, `${player.name} 弃置【${card.name}】，换取 ${gain} 金币。`);
       events.push({ kind: 'discard', seat, cardId: card.id, slot, gain, revealed: [] });
-      advanceTurnOrAge(state, seat, false);
+      advanceTurnOrAge(state, seat, false, events);
       return;
     }
 
@@ -4958,7 +5009,7 @@ button.exp-chair:disabled { opacity:.7; }
       const buildEvent = { kind: 'build', seat, cardId: card.id, slot, pay, revealed: [], economyGain, urbanismGain: 0 };
       events.push(buildEvent);
 
-      const eff = applyCardBuiltEffects(state, seat, card, { freeByChain: pay.freeByChain });
+      const eff = applyCardBuiltEffects(state, seat, card, { freeByChain: pay.freeByChain }, events);
       buildEvent.urbanismGain = eff.urbanismGain || 0;
       if (eff.ended) return;
       if (eff.pairTriggered) {
@@ -4967,7 +5018,7 @@ button.exp-chair:disabled { opacity:.7; }
         state.pending = { type: 'choose_token', seat, extraTurnAfter: false };
         return;
       }
-      advanceTurnOrAge(state, seat, false);
+      advanceTurnOrAge(state, seat, false, events);
       return;
     }
 
@@ -5030,7 +5081,7 @@ button.exp-chair:disabled { opacity:.7; }
         opp.coins -= lost;
       }
       if (wonder.shields) {
-        const res = applyMilitary(state, seat, wonder.shields);
+        const res = applyMilitary(state, seat, wonder.shields, events);
         if (res.militaryWin) return;
       }
 
@@ -5070,7 +5121,7 @@ button.exp-chair:disabled { opacity:.7; }
         return;
       }
 
-      advanceTurnOrAge(state, seat, extraTurn);
+      advanceTurnOrAge(state, seat, extraTurn, events);
       return;
   }
 
@@ -5154,7 +5205,7 @@ button.exp-chair:disabled { opacity:.7; }
     isSlotAvailable,
     getAvailableSlots,
     calculateScoreBreakdown,
-    militaryVpFor, militaryAdvance,
+    militaryVpFor, militaryAdvance, cardShields,
     guildVpFor,
     guildImmediateCoins,
     hasToken,
@@ -6495,7 +6546,7 @@ button.exp-chair:disabled { opacity:.7; }
     focusBeforeFolio = null;
   }
 
-  function showCardInfo(layer, state, seat, card, renderCardHtml, onBack, boardSlot = null) {
+  function showCardInfo(layer, state, seat, card, renderCardHtml, onBack, boardSlot = null, context = '') {
     const pay = state && seat !== null ? Engine.evaluateCost(state, seat, card, 'card') : null;
     const oppSeat = seat !== null ? 1 - seat : null;
     const oppPay = state && oppSeat !== null ? Engine.evaluateCost(state, oppSeat, card, 'card') : null;
@@ -6513,6 +6564,11 @@ button.exp-chair:disabled { opacity:.7; }
       chainRows.push(`<div class="detail-kv"><b>灵蛇</b><span>${esc(snakeOwner.name)}正在复制此牌的${esc(Data.SCIENCE_META[card.science].name)}。</span></div>`);
     }
     let pairNote = '';
+    if (boardSlot!==null && seat!==null && card.shields) {
+      const move=Engine.militaryAdvance(state,seat,Engine.cardShields(state.players[seat],card));
+      const result=move.blocked?' · 密涅瓦守卫阻挡':Math.abs(move.position)===9?' · 攻陷首都':'';
+      context='建成后冲突棋子 '+state.military+' → '+move.position+result;
+    }
     if (boardSlot !== null && state.phase === 'play' && card.science && Engine.getScienceCounts(state.players[seat])[card.science] === 1) {
       const prefix = !Engine.isSlotAvailable(state, boardSlot) ? '此牌被压住。' : (!pay.affordable ? '当前金币不足。' : '');
       const symbol = Data.SCIENCE_META[card.science].name;
@@ -6531,6 +6587,7 @@ button.exp-chair:disabled { opacity:.7; }
         <div class="card-inspect-notes">
           <div class="card-caption"><p class="card-context">${card.myth ? '大神庙' : Data.COLOR_META[card.color].name}${Engine.cardAge(state, card) ? ' · 时代 '+['','I','II','III'][Engine.cardAge(state,card)] : ''}</p>
           <p class="card-outcome">${esc(cardEffectSummary(card))}</p>${pairNote}</div>
+          ${context ? `<p class="card-context-note">${esc(context)}</p>` : ''}
           <div class="detail-kv"><b>牌面费用</b><div class="draft-cost-pills">${printedCardCost(card)}</div></div>
           ${pay ? `<section class="payment-section"><div class="detail-kv"><b>${esc(state.players[seat].name)}${card.district === undefined ? '建造' : '招募'}</b><strong>${pay.totalCoins} 金${pay.affordable ? '' : `（缺 ${pay.shortfall} 金）`}</strong></div>${renderCostBreakdownHtml(pay, card)}</section>` : ''}
           ${oppPay ? `<div class="detail-kv"><b>${esc(oppName)}${card.district === undefined ? '建造' : '招募'}</b><span>${oppCostSummary}</span></div>` : ''}
@@ -6547,9 +6604,7 @@ button.exp-chair:disabled { opacity:.7; }
     });
   }
 
-  function showScoreBreakdown(layer, state) {
-    const s0 = Engine.calculateScoreBreakdown(state, 0);
-    const s1 = Engine.calculateScoreBreakdown(state, 1);
+  function scoreTable(state, [s0,s1], totalLabel) {
     const rows = [
       ['蓝色市政', s0.blue, s1.blue],
       ['绿色科技', s0.green, s1.green],
@@ -6561,25 +6616,27 @@ button.exp-chair:disabled { opacity:.7; }
       ['国库金币（÷3）', s0.coins, s1.coins],
       ['军事优势', s0.military, s1.military],
     ];
-    openFolio(layer, {
-      title: '实时得分明细',
-      bodyHtml: `
-        <table class="score-table">
-          <thead><tr><th>计分项</th><th class="score-p0">${esc(state.players[0].name)}</th><th class="score-p1">${esc(state.players[1].name)}</th></tr></thead>
+    return `<table class="score-table">
+          <thead><tr><th scope="col">计分项</th><th scope="col" class="score-p0">${esc(state.players[0].name)}</th><th scope="col" class="score-p1">${esc(state.players[1].name)}</th></tr></thead>
           <tbody>${rows.map(([l, a, b]) => `<tr><td>${l}</td><td class="score-p0">${a}</td><td class="score-p1">${b}</td></tr>`).join('')}</tbody>
-          <tfoot><tr><td>当前总分</td><td class="score-p0">${s0.total}</td><td class="score-p1">${s1.total}</td></tr></tfoot>
-        </table>
-      `,
-    });
+          <tfoot><tr><td>${totalLabel}</td><td class="score-p0">${s0.total}</td><td class="score-p1">${s1.total}</td></tr></tfoot>
+        </table>`;
   }
 
-  function showRules(layer, expansions = false) {
+  function showScoreBreakdown(layer, state) {
+    const scores=state.players.map((_,seat)=>Engine.calculateScoreBreakdown(state,seat));
+    openFolio(layer,{title:"实时得分明细",bodyHtml:scoreTable(state,scores,"当前总分")});
+  }
+
+  function showRules(layer, expansions = false, pack = 'base') {
+    const senate=pack==='agora'||pack==='both',pantheon=pack==='pantheon'||pack==='both';
     const bodyHtml = `
-      <p class="dlg-note">每回合选一张未被压住的牌，用来建造建筑、建造奇迹，或弃置换取金币。</p>
+      <p class="dlg-note">${senate?'回合开始时，可先发动一项已准备的密谋。':''}选一张可拿的明牌，建造建筑、建造奇迹或弃置换金。${senate?'也可用牌准备密谋，或招募明牌议员。':''}${pantheon?'从第二时代起，也可以祈请神祇，保留当前牌阵。':''}</p>
       <details name="duel-rule-section" class="rule-sec" open>
-        <summary>三种获胜方式</summary>
+        <summary>${senate?'四':'三'}种获胜方式</summary>
         <ul>
-          <li><b>军事压制：</b>冲突棋子推入对手首都（±9）立即获胜；越过 ±3 / ±6 分别一次性劫掠对手 2 / 5 金币。</li>
+          <li><b>军事压制</b>　冲突棋子进入对手首都即获胜。${senate?'进入近区可放置影响力，进入远区则移除对手影响力，再可移动己方影响力。':'首次进入对方 3 格、6 格区时，分别掠夺对手至多 2 金、5 金。'}</li>
+          ${senate?'<li><b>政治霸权</b>　同时控制六个议席即获胜。</li>':''}
           <li><b>科技霸权：</b>集齐 6 种不同绿色科技符号（含“律法”）立即获胜。</li>
           <li><b>市政总分：</b>第 III 时代结束结算总分（每 3 金 = 1 分）；同分比蓝牌分。</li>
         </ul>
@@ -6594,7 +6651,7 @@ button.exp-chair:disabled { opacity:.7; }
       <details name="duel-rule-section" class="rule-sec">
         <summary>贸易、连锁与时代交替</summary>
         <ul>
-          <li>可免费建造的牌和有科技机会的明牌，牌面偶尔会掠过一道淡淡的白光。科技提示分为「成对」「即胜」「待配」。「待配」表示此牌还被压住，或当前金币不足。</li>
+          <li>「即胜」表示现在建造即可取得军事或科技胜利。「成对」表示会配出一对科技符号；若牌仍被压住或金币不足，则显示「待配」。长按军事牌可看推进位置及守卫的影响。</li>
           <li>单份资源贸易价 = <b>2 + 对手棕/灰牌固定产出</b>（黄牌与奇迹自选产出不计入）；行栈/海关降至固定 1 金。</li>
           <li>插画左上角是<b>连锁前置</b>，满足时显示绿色对勾。右上角的金签是<b>建成后提供的连锁</b>。右下角显示本次建造需付的金币。城市规划在连锁免费建造时额外 +4 金。</li>
           <li>时代交替时由军事劣势方（平手则最后行动方）决定下一时代先手；时代末牌触发的再行动不顺延至下时代。</li>
@@ -6610,13 +6667,13 @@ button.exp-chair:disabled { opacity:.7; }
     `;
     openFolio(layer, {
       title: expansions ? '扩展规则' : '规则速查',
-      bodyHtml: expansions ? `<details name="duel-rule-section" class="rule-sec" open>
+      bodyHtml: expansions ? (pack==='agora'?'':`<details name="duel-rule-section" class="rule-sec" open>
         <summary>万神殿</summary><p>时代 I 揭开带标记的暗牌时，保留标记，从该神系的顶牌中二选一并安排神位。时代 II 揭开众神，祭品可抵扣一次祈请的费用。祈请占用本回合，牌阵保持原状。众神之门的基础费用翻倍。时代 III 用三座大神庙替换公会，神话标记可连锁建造，累计得 5、12 或 21 分。</p>
-      </details><details name="duel-rule-section" class="rule-sec"><summary>议会</summary><p>三个时代分别加入 5、5、3 张议员牌。招募费用等于已有议员人数。白色议员按蓝牌数提供 1 至 3 次议会行动，可在指定区域放置影响力，或移动一枚到相邻议席。黑色密谋者可向任意议席放置一枚，或抽选密谋。</p><p>每人有十二枚影响力。严格多数可执行该席法令，同时控制六席即获政治胜利。用一张可拿的牌准备密谋，下次回合开始时可先发动一项，再拿牌或祈请。议会局的军事标记改为影响力行动。</p>
-      </details>` : bodyHtml,
-      footStartHtml:'<button type="button" class="dlg-btn" data-switch-rules>'+(expansions?'基础规则':'扩展规则')+'</button>',
+      </details>`)+(pack==='pantheon'?'':`<details name="duel-rule-section" class="rule-sec" ${pack==='agora'?'open':''}><summary>议会</summary><p>三个时代分别加入 5、5、3 张议员牌。招募费用等于已有议员人数。白色议员按蓝牌数提供 1 至 3 次议会行动，可在指定区域放置影响力，或移动一枚到相邻议席。黑色密谋者可向任意议席放置一枚，或抽选密谋。</p><p>每人有十二枚影响力。严格多数可执行该席法令，同时控制六席即获政治胜利。用一张可拿的牌准备密谋，下次回合开始时可先发动一项，再执行本回合的行动。</p>
+      </details>`) : bodyHtml,
+      footStartHtml:'<button type="button" class="dlg-btn" data-switch-rules>'+(expansions?'返回速查':'扩展规则')+'</button>',
     });
-    layer.querySelector('[data-switch-rules]').onclick=()=>showRules(layer,!expansions);
+    layer.querySelector('[data-switch-rules]').onclick=()=>showRules(layer,!expansions,pack);
   }
 
   function seatNameField(seat, name, isAi) {
@@ -6814,16 +6871,19 @@ button.exp-chair:disabled { opacity:.7; }
 
     const groups = Object.entries(Data.COLOR_META).filter(([id])=>id!=='senator'||state.ext?.chambers)
       .sort(([, a], [, b]) => a.order - b.order)
-      .map(([color, meta]) => ({ color, meta, cards: p.cards.filter(id => Data.CARD_BY_ID[id]?.color === color) }));
-    const tally = `<dl class="archive-counts" aria-label="各色建筑张数">${groups.map(({color, meta, cards}) => `
+      .map(([color, meta]) => ({ color, meta:color==='purple' && state.ext?.pantheon?{...meta,name:'大神庙',colorName:'大神庙'}:meta,
+        cards:p.cards.filter(id => Data.CARD_BY_ID[id]?.color === color) }));
+    const senators=groups.find(g=>g.color==='senator')?.cards.length||0;
+    const inventory='建筑 '+(p.cards.length-senators)+' 张'+(state.ext?.chambers?' · 议员 '+senators+' 名':'');
+    const tally = `<dl class="archive-counts" style="--suit-count:${groups.length}" aria-label="各类卡牌张数">${groups.map(({color, meta, cards}) => `
       <div data-count-color="${color}"><dt><i class="archive-group-dot col-swatch ${color}"></i>${meta.colorName}</dt><dd>${cards.length}</dd></div>`).join('')}</dl>`;
     const gallery = () => groups.filter(group => group.cards.length).map(({color, meta, cards}) => `
       <section class="archive-group" data-page-group data-archive-color="${color}">
-        <h3 class="archive-group-head"><i class="archive-group-dot col-swatch ${color}"></i>${meta.name}<small>${cards.length} 张</small></h3>
+        <h3 class="archive-group-head"><i class="archive-group-dot col-swatch ${color}"></i>${meta.name}<small>${cards.length} ${color==='senator'?'名':'张'}</small></h3>
         <div class="card-archive-grid">${cards.map(id => `<button type="button" class="archive-card-btn" data-inspect-id="${id}" aria-label="${esc(Data.CARD_BY_ID[id].name)}">${renderCardHtml(Data.CARD_BY_ID[id])}</button>`).join('')}</div>
-      </section>`).join('') || '<p class="dlg-note">尚未建造任何建筑。</p>';
+      </section>`).join('') || `<p class="dlg-note">${state.ext?.chambers?'暂无建筑或议员。':'尚未建造任何建筑。'}</p>`;
     const facts = `
-      <div class="detail-kv archive-fact"><b>当前估算总分</b><span><b>${score.total}</b> 分（国库 ${p.coins} 金${p.reserve ? ' · 神币 '+p.reserve : ''} · 建筑 ${p.cards.length} 张）</span></div>
+      <div class="detail-kv archive-fact"><b>当前估算总分</b><span><b>${score.total}</b> 分（国库 ${p.coins} 金${p.reserve ? ' · 神币 '+p.reserve : ''} · ${inventory}）</span></div>
       <div class="detail-kv archive-fact"><b>固定产出 / 买价</b><div class="draft-cost-pills">${tradeRow}</div></div>
       ${wildSources.map(source => `<div class="detail-kv archive-fact"><b>${esc(source.name)}</b><div class="draft-cost-pills"><span class="draft-pill">${source.wild.map(r => Icons.resource(r)).join(' / ')} 任选 1 份</span></div></div>`).join('')}
       <div class="detail-kv archive-fact"><b>科技符号</b><div class="draft-cost-pills">${Object.entries(Engine.getScienceCounts(p)).map(([id, n]) => `<span class="draft-pill">${Icons.science(id)} ${esc(Data.SCIENCE_META[id]?.name || '律法')} ×${n}</span>`).join('') || '—'}</div></div>
@@ -6834,10 +6894,10 @@ button.exp-chair:disabled { opacity:.7; }
     const bodyHtml = `
       <div class="archive-nav">
         <div class="mode-tabs" role="group" aria-label="城邦档案内容">
-          <button type="button" data-archive-view="cards" class="${isGallery ? 'is-on' : ''}" aria-pressed="${isGallery}">建筑 · ${p.cards.length} 张</button>
+          <button type="button" data-archive-view="cards" class="${isGallery ? 'is-on' : ''}" aria-pressed="${isGallery}">${inventory}</button>
           <button type="button" data-archive-view="facts" class="${isGallery ? '' : 'is-on'}" aria-pressed="${!isGallery}">城邦概况</button>
         </div>
-        ${isGallery && p.cards.length > 1 ? '<small>组内从左至右，先建在前</small>' : ''}
+        ${isGallery && p.cards.length > 1 ? '<small>组内按获得顺序排列</small>' : ''}
       </div>
       ${isGallery ? tally + `<div class="archive-groups">${gallery()}</div>` : facts}`;
     openFolio(layer, {
@@ -6857,9 +6917,10 @@ button.exp-chair:disabled { opacity:.7; }
     layer.querySelectorAll('[data-inspect-id]').forEach(btn => {
       btn.addEventListener('click', () => {
         const returnTo = [...layer.querySelectorAll(pageItems)].indexOf(btn);
-        showCardInfo(layer, state, seat, Data.CARD_BY_ID[btn.dataset.inspectId], renderCardHtml, () => {
+        showCardInfo(layer, state, null, Data.CARD_BY_ID[btn.dataset.inspectId], renderCardHtml, () => {
           showCityArchive(layer, state, seat, renderCardHtml, returnTo);
-        });
+          layer.querySelector('[data-inspect-id="'+btn.dataset.inspectId+'"]')?.focus({preventScroll:true});
+        },null,'所属城邦 · '+p.name);
       });
     });
   }
@@ -6878,9 +6939,10 @@ button.exp-chair:disabled { opacity:.7; }
     layer.querySelectorAll('[data-inspect-id]').forEach(btn => {
       btn.addEventListener('click', () => {
         const returnTo = [...layer.querySelectorAll(pageItems)].indexOf(btn);
-        showCardInfo(layer, state, state.turn, Data.CARD_BY_ID[btn.dataset.inspectId], renderCardHtml, () => {
+        showCardInfo(layer, state, null, Data.CARD_BY_ID[btn.dataset.inspectId], renderCardHtml, () => {
           showDiscardPile(layer, state, renderCardHtml, returnTo);
-        });
+          layer.querySelector('[data-inspect-id="'+btn.dataset.inspectId+'"]')?.focus({preventScroll:true});
+        },null,'位于弃牌堆');
       });
     });
   }
@@ -7060,10 +7122,10 @@ button.exp-chair:disabled { opacity:.7; }
       bodyHtml: `<p class="dlg-note">${esc(note)}</p><div class="card-archive-grid">${grid}</div>`,
     }, onInspectBoard, '[data-pick-card]', anchor);
     layer.querySelectorAll('[data-pick-card]').forEach((btn,index) => {
-      bindInspection(btn,()=>showCardInfo(layer,state,state?.turn ?? null,Data.CARD_BY_ID[btn.dataset.pickCard],renderCardHtml,()=>{
+      bindInspection(btn,()=>showCardInfo(layer,state,null,Data.CARD_BY_ID[btn.dataset.pickCard],renderCardHtml,()=>{
         showCardChoice(layer,{...options,anchor:index});
         layer.querySelectorAll('[data-pick-card]')[index]?.focus({preventScroll:true});
-      }));
+      },null,note));
       btn.addEventListener('click', () => {
         closeFolio(layer);
         onPick(btn.dataset.pickCard);
@@ -7079,45 +7141,18 @@ button.exp-chair:disabled { opacity:.7; }
       scienceTie: '双方同时取得科技霸权',
       military: '军事压制胜利 · 攻陷对手首都',
       science:  '科技霸权胜利 · 集齐 6 种不同科技符号',
-      civilian: s0.total === s1.total ? '市政终局结算 · 同分由蓝牌分胜出' : `市政胜利 · 领先 ${Math.abs(s0.total - s1.total)} 分`,
-      tie:      '双城平局 · 总分与蓝牌同分',
+      civilian: s0.total===s1.total
+        ? `总分同为 ${s0.total} 分 · 蓝牌 ${Math.max(s0.blue,s1.blue)} 比 ${Math.min(s0.blue,s1.blue)} 分胜出`
+        : `市政胜利 · ${Math.max(s0.total,s1.total)} 比 ${Math.min(s0.total,s1.total)} 分`,
+      tie:      `总分同为 ${s0.total} 分 · 蓝牌同为 ${s0.blue} 分`,
     };
     const headline = w.seat === -1 ? '双城共享荣耀' : `${state.players[w.seat].name} 获胜`;
-    const rows = [
-      ['蓝色市政', s0.blue, s1.blue],
-      ['绿色科技', s0.green, s1.green],
-      ['黄色商业', s0.yellow, s1.yellow],
-      ...(state.ext?.pantheon ? [['大神庙',s0.temples,s1.temples],['神祇与神币',s0.divinities,s1.divinities]] : [['紫色公会', s0.purple, s1.purple]]),
-      ...(state.ext?.chambers ? [['议席控制',s0.senate,s1.senate]]:[]),
-      ['宏伟奇迹', s0.wonders, s1.wonders],
-      ['发展标记', s0.progress, s1.progress],
-      ['国库金币（÷3）', s0.coins, s1.coins],
-      ['军事优势', s0.military, s1.military],
-    ];
     const bodyHtml = `
       <div class="victory-banner">
         <h3>${esc(headline)}</h3>
         <p>${esc(reasonMap[w.reason] || '')}</p>
       </div>
-      <table class="score-table">
-        <thead>
-          <tr>
-            <th>计分项</th>
-            <th class="score-p0">${esc(state.players[0].name)}</th>
-            <th class="score-p1">${esc(state.players[1].name)}</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${rows.map(([label, v0, v1]) => `<tr><td>${label}</td><td class="score-p0">${v0}</td><td class="score-p1">${v1}</td></tr>`).join('')}
-        </tbody>
-        <tfoot>
-          <tr>
-            <td>总分</td>
-            <td class="score-p0">${s0.total}</td>
-            <td class="score-p1">${s1.total}</td>
-          </tr>
-        </tfoot>
-      </table>
+      ${scoreTable(state,w.scores,"总分")}
     `;
     const footHtml = `
       <button type="button" class="dlg-btn primary" id="btn-play-again">再来一局</button>
@@ -8691,11 +8726,8 @@ SOFTWARE.
       }
       return senateScores.get(key);
     }
-    function cardShields(card, actor) {
-      return (card.shields || 0) + Number(card.color==='red' && state.players[actor].tokens.includes('strategy'));
-    }
     function cardValue(card) {
-      const tactical = Math.max(shieldsValue(cardShields(card,seat)),scienceValue(card.science),
+      const tactical = Math.max(shieldsValue(E.cardShields(player,card)),scienceValue(card.science),
         card.district === undefined ? 0 : senatorValue(card.district));
       if (tactical >= WIN) return tactical;
       const templeCount=card.myth ? player.cards.filter(id=>D.CARD_BY_ID[id].myth).length : 0;
@@ -8761,6 +8793,23 @@ SOFTWARE.
       const scienceSwing = (distinctAfter[seat]-changes[seat].before) - (distinctAfter[enemy]-changes[enemy].before);
       return changes[seat].points * 1.6 + scienceSwing * 3 + pairValue;
     }
+    function decreeValue(value) {
+      const [from,k,to]=value.split('/').map(Number),chairs=state.ext.chambers;
+      const previous=R.owner(chairs[from]),next=R.owner(chairs[to]);
+      const control=owner=>owner===seat?1:owner===enemy?-1:0;
+      const swing=control(next)-control(previous),id=chairs[from].decrees[k];
+      if(id==='shield' && R.isDecreeVisible(state,id)) {
+        const shift=R.shieldTransfer(previous,next);
+        if(shift) return swing+(shift.seat===seat?1:-1)*shieldsValue(shift.shields,shift.seat);
+      }
+      return swing*2;
+    }
+    function militaryTokenValue(key) {
+      const near=key.endsWith('2');
+      if(!state.ext.chambers) return Math.min(opponent.coins,near?2:5);
+      const best=kind=>Math.max(0,...E.expansionChoices(state,{kind,seat}).map(([v])=>influenceValue(v)));
+      return near?best('place'):best('remove')+best('move');
+    }
     function plotValue(id) {
       if (id==='coup') return shieldsValue(2)+2;
       if (id==='maneuver') return senatorValue(-1);
@@ -8770,6 +8819,7 @@ SOFTWARE.
         const exchanges = E.expansionChoices(state, { kind:'swap', seat });
         return exchanges.length ? Math.max(...exchanges.map(([v])=>exchangeValue(v))) : 1;
       }
+      if (id==='influence') return Math.max(0,...E.expansionChoices(state,{kind:'decree',seat}).map(([v])=>decreeValue(v)));
       if (id==='fraud') return Math.max(0,...state.pyramid.filter(n=>!n.taken && n.faceUp && n.row===0)
         .map(n=>D.CARD_BY_ID[n.cardId]).filter(c=>c.district===undefined).map(cardValue));
       return 5;
@@ -8784,6 +8834,12 @@ SOFTWARE.
         case 'draw': return plotValue(v.split('/')[0]);
         case 'curia': return plotValue(player.plots[Number(v)].id);
         case 'swap': return exchangeValue(v);
+        case 'decree': return decreeValue(v);
+        case 'neptune': {
+          const rest=Object.keys(state.lootTriggered).filter(key=>key!==v && !state.lootTriggered[key]);
+          return Math.max(0,...rest.map(militaryTokenValue))+Number(Number(v[1])===seat)*.5;
+        }
+        case 'trident': return militaryTokenValue(v);
         case 'nisaba': return scienceValue(D.CARD_BY_ID[v].science);
         case 'hades': case 'removed': return cardValue(D.CARD_BY_ID[v]);
         case 'freeWonder': return wonderValue(D.WONDER_BY_ID[player.wonders[Number(v)].id]);
@@ -8799,7 +8855,7 @@ SOFTWARE.
     const threats = state.phase==='play' ? state.pyramid.filter(node=>{
       if (!node.faceUp || node.taken) return false;
       const card=D.CARD_BY_ID[node.cardId];
-      return (shieldsValue(cardShields(card,enemy),enemy)>=WIN || scienceValue(card.science,enemy)>=WIN ||
+      return (shieldsValue(E.cardShields(opponent,card),enemy)>=WIN || scienceValue(card.science,enemy)>=WIN ||
           (card.district!==undefined && senatorValue(card.district,enemy)>=WIN))
         && E.evaluateCost(state,enemy,card).affordable;
     }) : [];
@@ -8917,6 +8973,19 @@ SOFTWARE.
       const title=titles[t.kind]||X.gods[t.kind]?.[0]||'扩展行动';
       const actions=opts.map(([value])=>({type:'exp_choice',value}));
       const show=()=>{
+        if (t.kind==='minerva') return placeGuard(s,actions);
+        if (t.kind==='decree') return moveDecree(s,actions);
+        if (t.kind==='neptune' || t.kind==='trident') {
+          const discard=t.kind==='neptune';
+          const cards=opts.map(([key,label],i)=>{
+            const near=key.endsWith('2');
+            const effect=s.ext.chambers ? (near?'放置一枚影响力':'移除对方一枚影响力，再可移动己方一枚')
+              : s.players[1-s.turn].name+'失去至多 '+(near?2:5)+' 金';
+            return button(label,'data-exp-act="'+i+'"',effect);
+          });
+          const prompt=discard?(cards.length===1?'只剩一枚标记，移除后结束。':'先移除一枚，随后执行另一枚的效果。'):'选择要执行效果的标记。';
+          return openDecision(s,discard?'尼普顿 · 移除标记':'尼普顿 · 执行标记','<p>'+prompt+'</p><div class="exp-choices">'+cards.join('')+'</div>',actions);
+        }
         if (t.kind==='seatGod') {
           const positions = new Map(actions.map((action,i)=>[Number(action.value),i]));
           return openDecision(s,title,'<div class="exp-gods">'+s.ext.pantheon.map((god,i)=>closedSeat(god,i,positions)).join('')+'</div>',actions);
@@ -8936,7 +9005,7 @@ SOFTWARE.
           return F.showTokenChoice(layer,{title,note:t.kind==='enki'?X.gods.enki[1]:t.kind==='pair'?'从棋盘选择一枚发展标记。':'从盒中选择一枚发展标记。',
             tokenIds:values,onPick,onInspectBoard:inspect,anchor});
         }
-        const body=(t.kind==='decree'?senate(s):'')+'<div class="exp-choices">'+opts.map(([v,label],i)=>{
+        const body='<div class="exp-choices">'+opts.map(([v,label],i)=>{
           const id=v.split('/')[0];
           let detail=X.gods[id]?.[1]||X.plots[id]?.[1]||D.TOKEN_BY_ID[id]?.desc||'';
           if(id==='enki' && s.ext.enki && t.kind!=='nominate') detail+=' 可选 '+s.ext.enki.map(R.name).join('、')+'。';
@@ -8999,9 +9068,9 @@ SOFTWARE.
       layer.querySelectorAll('[data-exchange-card]').forEach((el,index)=>{
         const id=el.dataset.exchangeCard;
         el.onclick=()=>{ if (take) exchange(s,actions,take,id,index); else exchange(s,actions,id); };
-        F.bindInspection(el,()=>F.showCardInfo(layer,s,take?s.turn:1-s.turn,D.CARD_BY_ID[id],renderFace,()=>{
+        F.bindInspection(el,()=>F.showCardInfo(layer,s,null,D.CARD_BY_ID[id],renderFace,()=>{
           restore(index);layer.querySelector('[data-exchange-card="'+id+'"]')?.focus({preventScroll:true});
-        }));
+        },null,take?'从己方城邦换出':'从对方城邦换入'));
       });
     }
 
@@ -9017,7 +9086,8 @@ SOFTWARE.
         const restore=()=>{
           targetTableau(s,kind,actions);layer.querySelector('[data-target-slot="'+node.slot+'"]')?.focus({preventScroll:true});
         };
-        if (node.faceUp) F.bindInspection(el,()=>F.showCardInfo(layer,s,s.turn,D.CARD_BY_ID[node.cardId],renderFace,restore));
+        if (node.faceUp) F.bindInspection(el,()=>F.showCardInfo(layer,s,null,D.CARD_BY_ID[node.cardId],renderFace,restore,null,
+          kind==='rear'?'本次免费建造':'选中后移入弃牌堆'));
         else F.bindInspection(el,()=>{
           const back=el.querySelector('.dcard-back').dataset.back;
           inspectBack(back,node.mark,restore);
@@ -9029,6 +9099,37 @@ SOFTWARE.
       const marker=typeof mark==='number'?'祭品 · 可抵 '+mark+' 金':mark?X.myths[mark]+'神话标记':'';
       open(backName+'暗牌','<div class="exp-back-detail"><div class="dcard-back" data-back="'+back+'">'+icons.tableauMark(mark)+'</div>'+
         (marker?'<p>'+esc(marker)+'</p>':'')+'</div>',{},restore?{closeLabel:'返回',onClose:restore}:{});
+    }
+    function placeGuard(s,actions,position=s.military) {
+      const slots=Array.from({length:19},(_,i)=>'<i class="'+(i===9?'is-zero':'')+'"></i>').join('');
+      const location=n=>n===0?'中央 0':(n<0?'蓝方 ':'红方 ')+(Math.abs(n)===9?'首都':Math.abs(n)+' 格');
+      const body='<div class="guard-choice"><div class="guard-ends"><span>蓝方首都</span><small>中央 0</small><span>红方首都</span></div>'+
+        '<div class="guard-scale"><div class="guard-ticks" aria-hidden="true">'+slots+'</div>'+
+        '<span class="guard-pawn" style="--cell:'+s.military+'" aria-hidden="true">'+icons.ui('conflictPawn')+'</span>'+
+        '<span class="guard-target" aria-hidden="true">'+icons.ui('guardian')+'</span>'+
+        '<input type="range" data-guard-position min="-9" max="9" step="1" value="'+position+'" aria-label="守卫位置"></div>'+
+        '<div class="guard-stepper"><button type="button" class="dlg-btn" data-guard-step="-1" aria-label="向蓝方移动一格">−</button>'+
+        '<output aria-live="polite"></output><button type="button" class="dlg-btn" data-guard-step="1" aria-label="向红方移动一格">＋</button></div>'+
+        '<p>冲突棋子位于<span class="exp-unit">'+location(s.military)+'</span>。守卫会挡住下一次进入所选格的推进。</p></div>';
+      openDecision(s,'密涅瓦 · 放置守卫',body,actions,{foot:'<button type="button" class="dlg-btn primary" data-place-guard>放置守卫</button>',
+        resume:()=>placeGuard(s,actions,position)});
+      const input=layer.querySelector('[data-guard-position]'),scale=layer.querySelector('.guard-scale');
+      const steps=[...layer.querySelectorAll('[data-guard-step]')];
+      function select(value) {
+        position=Number(value);
+        input.value=String(position);
+        const place=location(position);
+        input.setAttribute('aria-valuetext',place);
+        scale.style.setProperty('--guard-cell',position);
+        layer.querySelector('output').textContent=place;
+        steps[0].disabled=position<=-9;steps[1].disabled=position>=9;
+      }
+      steps.forEach(el=>el.onclick=()=>select(position+Number(el.dataset.guardStep)));
+      input.oninput=()=>select(input.value);
+      layer.querySelector('[data-place-guard]').onclick=()=>{
+        F.closeFolio(layer);commit(actions.find(a=>Number(a.value)===position));
+      };
+      select(position);
     }
     function drawConspiracy(s, task, actions, selected = null) {
       const cards = task.ids.map(id => button(R.name(id), 'data-draw-id="'+id+'" aria-pressed="'+(id===selected)+'"', X.plots[id][1], art(id),id));
@@ -9055,7 +9156,7 @@ SOFTWARE.
         return `<${tag} class="choice-card exp-chair" data-owner="${owner}" data-chair="${i}"${attrs}>
           <span class="exp-chair-head"><b>${R.chair(i)}</b><small aria-label="${X.points[i]} 分">${icons.ui('vp')}${X.points[i]}</small></span>
           <span class="exp-votes"><span aria-label="蓝方影响力 ${blue}">${icons.influence(0)}${blue}</span><span aria-label="红方影响力 ${red}">${icons.influence(1)}${red}</span></span>
-          <small>${control} · ${decrees.join('、') || '无法令'}</small></${tag}>`;
+          <small class="exp-chair-record"><span>${control}</span> · ${(decrees.length?decrees:['无法令']).map(label=>'<span>'+esc(label)+'</span>').join('、')}</small></${tag}>`;
       });
       return '<div class="exp-chambers">'+chambers.join('')+'</div>';
     }
@@ -9086,6 +9187,42 @@ SOFTWARE.
         const next = Number(el.dataset.from);
         senateDecision(s,title,actions,'m',source===next ? undefined : next);
       });
+    }
+    function moveDecree(s,actions,from,token,to) {
+      const chairs=s.ext.chambers;
+      const names=i=>chairs[i].decrees.map(id=>R.isDecreeVisible(s,id)?X.decrees[id]:'未公开法令');
+      const chooseFrom=i=>moveDecree(s,actions,i,chairs[i].decrees.length===1?0:undefined);
+      const pickFrom=from===undefined,pickToken=!pickFrom && token===undefined;
+      const route=actions.findIndex(a=>a.value===[from,token,to].join('/'));
+      let prompt='选择法令所在的议席。',buttons='',foot='';
+      if(pickToken) {
+        prompt=R.chair(from)+' · 选择要迁移的法令。';
+        buttons='<div class="exp-choices">'+names(from).map((name,k)=>
+          button(name,'data-decree-token="'+k+'"','第 '+(k+1)+' 枚')).join('')+'</div>';
+      } else if(!pickFrom) {
+        prompt=R.chair(from)+' · '+names(from)[token]+' → '+(to===undefined?'选择目标议席':R.chair(to));
+        if(route>=0) foot='<button type="button" class="dlg-btn primary" data-exp-act="'+route+'">确认迁移</button>';
+      }
+      const board=senate(s,i=>{
+        if(pickFrom) return chairs[i].decrees.length?'data-decree-from="'+i+'"':'disabled';
+        if(pickToken || i===from) return i===from?'disabled data-decree-source':'disabled';
+        return 'data-decree-to="'+i+'" aria-pressed="'+(i===to)+'"';
+      });
+      let effect='';
+      if(route>=0 && chairs[from].decrees[token]==='shield' && R.isDecreeVisible(s,'shield')) {
+        const shift=R.shieldTransfer(R.owner(chairs[from]),R.owner(chairs[to]));
+        if(shift) {
+          const move=E.militaryAdvance(s,shift.seat,shift.shields);
+          effect='<p class="exp-settlement">冲突棋子 '+s.military+' → '+move.position+(move.blocked?' · 守卫阻挡':'')+'</p>';
+        }
+      }
+      const back=pickFrom?null:(!pickToken && chairs[from].decrees.length>1)?
+        {label:'重选法令',run:()=>moveDecree(s,actions,from)}:{label:'重选起点',run:()=>moveDecree(s,actions)};
+      openDecision(s,'迁移法令','<p class="exp-prompt">'+esc(prompt)+'</p>'+board+buttons+effect,actions,
+        {foot,back,resume:()=>moveDecree(s,actions,from,token,to)});
+      layer.querySelectorAll('[data-decree-from]').forEach(el=>el.onclick=()=>chooseFrom(Number(el.dataset.decreeFrom)));
+      layer.querySelectorAll('[data-decree-token]').forEach(el=>el.onclick=()=>moveDecree(s,actions,from,Number(el.dataset.decreeToken)));
+      layer.querySelectorAll('[data-decree-to]').forEach(el=>el.onclick=()=>moveDecree(s,actions,from,token,Number(el.dataset.decreeTo)));
     }
     function closedSeat(god,position,choices) {
       const family=god && Object.keys(X.families).find(m=>X.families[m].includes(god.id));
@@ -9562,8 +9699,7 @@ SOFTWARE.
             <div class="dcard-effect ${isMultiEffect ? 'is-multi' : ''}">${renderCardEffectHtml(card)}</div>
             ${pendingPair ? '<span class="dcard-pair-preview">待配</span>' : ''}
           </div>
-          <div class="dcard-body">
-            <img src="${cardArtUrl(card)}" alt="" loading="lazy">
+          <div class="dcard-body" style="--card-art:url('${cardArtUrl(card)}')">
             ${chainIn}${chainOut}
             ${extraHtml}
           </div>
@@ -9795,7 +9931,6 @@ SOFTWARE.
     const prevState = state;
     const prevCoins = [prevState.players[0].coins, prevState.players[1].coins];
     const prevMil = prevState.military;
-    const prevLoot = { ...prevState.lootTriggered };
 
     let flightSource = null;
     if (action.slot !== undefined) {
@@ -9852,13 +9987,13 @@ SOFTWARE.
     const tokenEv = events.find(e => e.kind === 'token');
     const ageStart = events.find(e => e.kind === 'age_start');
     const buildEv = events.find(e => e.kind === 'build');
-    const newlyLooted = Object.keys(state.lootTriggered).find(k => state.lootTriggered[k] && !prevLoot[k]);
+    const loot = events.filter(e => e.kind === 'loot');
 
     // Rich contextual foley audio
     if (state.phase === 'over') sfx('victory');
     else if (wonderEv) sfx('wonder');
     else if (tokenEv) sfx('token');
-    else if (newlyLooted) sfx('loot');
+    else if (loot.length) sfx('loot');
     else if (state.military !== prevMil) sfx('military');
     else if (events.some(e => e.kind === 'discard')) sfx('discard');
     else if (buildEv?.pay?.freeByChain) sfx('build_chain');
@@ -9879,7 +10014,7 @@ SOFTWARE.
         const dst = seatEls[actor].querySelector(`[data-wonder-idx="${prevState.players[actor].wonders.length}"]`) || seatEls[actor];
         Motion.flyCard(flightSource.rect, dst.getBoundingClientRect(), flightSource.cardHtml, { duration: 420, spin: actor === 0 ? -5 : 5, endScale: 0.42 });
       } else if (action.type === 'build_card') {
-        const dst = seatEls[actor].querySelector('.city-cards-btn') || seatEls[actor];
+        const dst = seatEls[actor].querySelector('[data-open-city]') || seatEls[actor];
         Motion.flyCard(flightSource.rect, dst.getBoundingClientRect(), flightSource.cardHtml, { duration: 420, spin: actor === 0 ? -8 : 8, endScale: 0.32 });
       } else if (action.type === 'discard_card') {
         const dst = toolbarEl.querySelector('.table-more summary');
@@ -9897,11 +10032,11 @@ SOFTWARE.
       Motion.floatDelta(pawnEl, `${Math.abs(state.military - prevMil)} 盾`, 'crimson');
     }
 
-    if (newlyLooted && Motion && !state.ext?.chambers) {
-      const victimSeat = newlyLooted.startsWith('p0') ? 0 : 1;
-      const lost = Math.max(0, prevCoins[victimSeat] - state.players[victimSeat].coins);
-      Motion.showLootBanner(state.players[victimSeat].name, lost);
+    if (Motion) for (const victim of [0,1]) {
+      const loss=loot.reduce((sum,e)=>sum+(e.victim===victim?e.coins:0),0);
+      if (loss) Motion.showLootBanner(state.players[victim].name,loss);
     }
+    if (events.some(e=>e.kind==='guard')) toast('密涅瓦守卫挡住了推进');
 
     // Floating coin & special-ability deltas (Economy / Urbanism / Chain-Free Juice)
     if (Motion) {
@@ -10148,7 +10283,7 @@ SOFTWARE.
     });
     toolbarEl.querySelector('[data-tool="rules"]')?.addEventListener('click', () => {
       sfx('paper');
-      Dialogs.showRules(dialogLayer);
+      Dialogs.showRules(dialogLayer,false,state.expansions);
     });
     toolbarEl.querySelector('[data-tool="settings"]')?.addEventListener('click', openSettingsDialog);
   }
@@ -10569,6 +10704,8 @@ SOFTWARE.
       const pairs = board.phase === 'play' && myScience[card.science] === 1;
       const pendingPair = pairs && (!avail || !pay.affordable);
       const scienceVictory = board.phase === 'play' && pay?.affordable && card.science && !myScience[card.science] && myUniqueSci === 5;
+      const militaryWin = board.phase==='play' && pay?.affordable && card.shields &&
+        Engine.militaryAdvance(board,seat,Engine.cardShields(board.players[seat],card)).position===(seat===0?9:-9);
       const freeBuild = board.phase === 'play' && pay?.totalCoins === 0;
 
       let priceTag = '';
@@ -10578,20 +10715,21 @@ SOFTWARE.
         } else if (pay.totalCoins > 0) {
           priceTag = `<span class="dcard-trade-pip is-ok">${Icons.ui('coin')}${pay.totalCoins}</span>`;
         }
-        if (scienceVictory) priceTag += '<span class="dcard-sci-combo">即胜</span>';
+        if (militaryWin) priceTag += '<span class="dcard-sci-combo is-military">即胜</span>';
+        else if (scienceVictory) priceTag += '<span class="dcard-sci-combo">即胜</span>';
         else if (pairs && !pendingPair) priceTag += '<span class="dcard-sci-combo">成对</span>';
       }
 
       const cls = [
         'pcard',
         avail ? 'is-available' : 'is-covered',
-        pairs || scienceVictory || freeBuild ? 'has-polish' : '',
+        pairs || scienceVictory || militaryWin || freeBuild ? 'has-polish' : '',
         isSel ? 'is-selected' : '',
         revealedNow ? 'just-revealed' : '',
       ].filter(Boolean).join(' ');
 
       return `
-        <button type="button" class="${cls}" ${attrs} aria-keyshortcuts="I" aria-description="长按查看详情" aria-label="${position}${Dialogs.esc(card.name)}${pendingPair ? ' · 待配' : ''}">
+        <button type="button" class="${cls}" ${attrs} aria-keyshortcuts="I" aria-description="长按查看详情" aria-label="${position}${Dialogs.esc(card.name)}${militaryWin?' · 军事即胜':scienceVictory?' · 科技即胜':pendingPair?' · 待配':''}">
           ${renderCardFaceHtml(card, avail ? ownedChains : null, priceTag, pendingPair)}
         </button>
       `;
@@ -10667,8 +10805,8 @@ SOFTWARE.
     }
 
     if (selectedSlot === null) {
-      const opening = state.phase === 'play' && state.pyramid.every(n => !n.taken);
       const lastEntry = state.log.at(-1)?.text.replace(/。$/, '') || '';
+      const opening = state.phase==='play' && state.pyramid.every(n=>!n.taken) && lastEntry.includes('时代开启，由');
       const line = opening ? '点选明牌，长按看详情' : lastEntry;
       const extButton=state.ext?'<button type="button" data-exp-board class="act-btn wonder">'+({both:'神殿与议会',agora:'议会',pantheon:'万神殿'}[state.expansions])+'</button>':'';
       dockEl.innerHTML = `${extButton}<span class="dock-idle-bar"><span class="dock-last-move">${Dialogs.esc(line)}</span></span>`;
@@ -10900,7 +11038,7 @@ SOFTWARE.
       undoLastMove();
     } else if (e.key === '?' && !dialogLayer.innerHTML) {
       sfx('paper');
-      Dialogs.showRules(dialogLayer);
+      Dialogs.showRules(dialogLayer,false,surfaceEl.hidden?'base':state?.expansions);
     }
   });
 
