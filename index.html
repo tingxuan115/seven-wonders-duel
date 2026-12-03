@@ -433,11 +433,11 @@ svg { display: inline-block; vertical-align: middle; flex: none; }
   min-height: max(25px, 2.1rem); padding-block: .16rem;
 }
 .seat-head::before {
-  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background: linear-gradient(105deg, color-mix(in srgb, var(--seat-main) 26%, var(--paper)),
-    color-mix(in srgb, var(--seat-main) 13%, var(--ivory)) 65%, color-mix(in srgb, var(--seat-main) 20%, var(--paper)));
-  -webkit-mask: var(--mask-wash) center / 108% 144% no-repeat;
-  mask: var(--mask-wash) center / 108% 144% no-repeat;
+  --corner: clamp(5px, .48rem, 8px);
+  content: ""; position: absolute; inset: 1px 0; z-index: -1; pointer-events: none;
+  background-color: color-mix(in srgb, var(--seat-main) 18%, rgb(250 245 233 / .78));
+  clip-path: polygon(var(--corner) 0, 100% 0, 100% calc(100% - var(--corner)),
+    calc(100% - var(--corner)) 100%, 0 100%, 0 var(--corner));
 }
 .seat-name-btn {
   min-width: 0; padding: 0; border: 0; background: none; text-align: center;
