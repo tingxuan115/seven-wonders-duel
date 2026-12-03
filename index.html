@@ -2402,15 +2402,14 @@ button.exp-chair:disabled { opacity:.7; }
   :root { --mat-light-direction: 180deg; --mat-position: 87% center; }
   #playfield {
     padding: 1.8cqh 1.2cqw;
-    --seal-rail: clamp(30px, 6.8cqw, 46px);
-    --war-rail: clamp(33px, 8cqw, 58px);
-    grid-template-columns: minmax(0, 1fr) var(--seal-rail) var(--war-rail);
+    --side-rail: clamp(32px, 7.5cqw, 52px);
+    grid-template-columns: var(--side-rail) minmax(0, 1fr) var(--side-rail);
     --seat-band: min(21cqh, 14.2rem);
     grid-template-rows: auto var(--seat-band) minmax(0, 1fr) auto var(--seat-band);
     grid-template-areas:
       "menu  menu  menu"
       "seat1 seat1 seat1"
-      "arena seals track"
+      "seals arena track"
       "dock  dock  dock"
       "seat0 seat0 seat0";
     gap: .25rem clamp(3px, .85cqw, 7px);
