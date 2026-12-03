@@ -2,8 +2,8 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-  <meta name="theme-color" content="#322319">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f3ecdc">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23253540'/%3E%3Cg stroke='%23e7c985' fill='none' stroke-width='2.4'%3E%3Cpath d='M12 28 32 13l20 15H12ZM18 28v20M27 28v20M37 28v20M46 28v20M12 49h40'/%3E%3C/g%3E%3C/svg%3E">
@@ -81,18 +81,14 @@
   --edge-right: env(safe-area-inset-right, 0px);
   --edge-bottom: env(safe-area-inset-bottom, 0px);
   --edge-left: env(safe-area-inset-left, 0px);
-  --surface-w: 100vw;
-  --surface-h: 100vh;
   font-size: clamp(10px, min(1.32vw, 1.98vh), 19px);
-}
-@supports (width: 100dvw) {
-  :root { --surface-w: 100dvw; --surface-h: 100dvh; }
 }
 
 * { box-sizing: border-box; }
 html, body {
   width: 100%; height: 100%; margin: 0; overflow: hidden;
-  background: #2b1d14; color: var(--ink); font-family: var(--serif);
+  /* Safari can expose the document canvas behind its status and address bars. */
+  background: var(--paper); color: var(--ink); font-family: var(--serif);
   -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
   font-variant-numeric: lining-nums tabular-nums;
   -webkit-tap-highlight-color: transparent; overscroll-behavior: none;
@@ -111,7 +107,6 @@ svg { display: inline-block; vertical-align: middle; flex: none; }
 /* ---- Aegean Gouache Sunlit Cotton-Paper Tabletop Surface ---- */
 #surface {
   position: fixed; inset: 0; isolation: isolate; overflow: hidden;
-  width: var(--surface-w); height: var(--surface-h);
   container: tabletop / size;
   background: var(--paper);
   padding: var(--edge-top) var(--edge-right) var(--edge-bottom) var(--edge-left);
@@ -128,7 +123,7 @@ svg { display: inline-block; vertical-align: middle; flex: none; }
 /* ---- Primary Grid — Unified Hand-Painted Sea-Chart Tabletop ---- */
 #playfield {
   width: 100%; height: 100%; display: grid; position: relative;
-  user-select: none; -webkit-user-select: none; touch-action: none;
+  user-select: none; -webkit-user-select: none; touch-action: manipulation;
   padding: 1.2cqh 1.2cqw;
   grid-template-columns: minmax(15.4rem, 1.48fr) minmax(0, 2.24fr) minmax(15.4rem, 1.48fr);
   grid-template-rows: auto minmax(0, 1fr) auto;
@@ -11123,6 +11118,7 @@ SOFTWARE.
 
   function bindTableGestures() {
     let press = null;
+    let multiTouch = false;
     let suppressClick = false;
     let returnOnClick = false;
     function cancel() {
@@ -11138,8 +11134,8 @@ SOFTWARE.
     document.addEventListener('pointerdown', e => {
       cancel();
       returnOnClick = false;
-      suppressClick = !e.isPrimary;
-      if (!e.isPrimary || e.button !== 0) return;
+      suppressClick = multiTouch || !e.isPrimary;
+      if (suppressClick || e.button !== 0) return;
       const hit = document.elementFromPoint(e.clientX, e.clientY);
       if(!dialogLayer.firstElementChild && surfaceEl.contains(hit)) {
         heldBoardPointer=e.pointerId;
@@ -11170,8 +11166,33 @@ SOFTWARE.
         returnOnClick = false;
       }
     }, true);
-    document.addEventListener('pointerup', e => { releaseBoard(e.pointerId);if (press?.id === e.pointerId) cancel(); }, true);
-    function abandon(e) { releaseBoard(e?.pointerId);cancel(); returnOnClick = false; }
+    // Browsers can cancel pointer events as soon as a native pinch takes over.
+    // Keep the hold until all touch contacts are lifted, without intercepting zoom.
+    const passiveCapture = {capture: true, passive: true};
+    document.addEventListener('touchstart', e => {
+      if (e.touches.length < 2) return;
+      multiTouch = true;
+      cancel();
+      suppressClick = true;
+      returnOnClick = false;
+    }, passiveCapture);
+    function endTouch(e) {
+      if (!multiTouch || e.touches.length) return;
+      multiTouch = false;
+      releaseBoard();
+    }
+    document.addEventListener('touchend', endTouch, passiveCapture);
+    document.addEventListener('touchcancel', endTouch, passiveCapture);
+    document.addEventListener('pointerup', e => {
+      if (press?.id === e.pointerId) cancel();
+      if (!multiTouch) releaseBoard(e.pointerId);
+    }, true);
+    function abandon(e) {
+      if (e.pointerId === undefined) multiTouch = false;
+      if (!multiTouch) releaseBoard(e.pointerId);
+      cancel();
+      returnOnClick = false;
+    }
     document.addEventListener('pointercancel', abandon, true);
     document.addEventListener('lostpointercapture', e => { if (heldBoardPointer===e.pointerId || press?.id===e.pointerId) abandon(e); }, true);
     window.addEventListener('blur', abandon);
