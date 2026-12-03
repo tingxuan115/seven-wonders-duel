@@ -534,7 +534,7 @@ button.res-row-prod { width: 100%; height: 100%; }
   color: var(--ink-body); font: 700 .82rem/1 var(--serif); text-decoration: underline;
 }
 .dcard-sci-combo {
-  position: absolute; right: .16rem; bottom: .16rem; z-index: 3;
+  position: absolute; left: 0; bottom: 0; z-index: 3;
   padding: .06rem .2rem; border-radius: .12rem;
   background: var(--ink-green);
   border: 0; color: #f2fff7;
@@ -713,7 +713,7 @@ button.res-row-prod { width: 100%; height: 100%; }
   display: flex; flex-direction: column; position: relative;
 }
 
-#pyramid-stage {
+#pyramid-stage,.exp-folio:has(> .pyramid-canvas) {
   position: relative; flex: 1; min-width: 0; min-height: 0;
   container-type: size;
 }
@@ -825,13 +825,10 @@ button.res-row-prod { width: 100%; height: 100%; }
 .dcard[data-color="brown"] .dcard-effect > .ricon { filter: drop-shadow(0 0 .65px #f8e3bf); }
 .dcard[data-color="purple"] { --c-head: #72517d; --c-head2: #492061; --c-trim: #dfbdf2; --c-ink: #fcf5ff; }
 
-/* Ornamental Colored Top Banner — BOLD, CONFIDENT 7WD ICONOGRAPHY! */
+/* The illustration meets the effect band and the title directly on every printed face. */
 .dcard-head {
-  position: relative; z-index: 3; flex: none;
-  height: 31%; min-height: 1.72rem; padding: .1rem .22rem;
+  flex: none; height: calc(26% - 1px); min-height: 0;
   background: var(--c-head);
-  border-bottom: 1px solid #4f3e302b;
-
   color: var(--c-ink);
   display: flex; align-items: center; justify-content: center; gap: .18rem;
 }
@@ -846,38 +843,27 @@ button.res-row-prod { width: 100%; height: 100%; }
 .chain-out-badge svg { display: block; width: 94%; height: 94%; }
 
 .dcard-effect {
-  display: inline-flex; align-items: center; justify-content: center; gap: .16rem;
-  font: 800 clamp(12px, 21cqi, 21px)/1 var(--digits);
-
+  --mark: 34cqi;
+  display: inline-flex; align-items: center; justify-content: center; max-width: 100%; gap: 1.4cqi;
+  font: 800 23cqi/1 var(--digits);
 }
-.dcard-effect svg { width: clamp(16px, 29cqi, 30px); height: clamp(16px, 29cqi, 30px);  }
+.dcard-effect svg { width: var(--mark); height: var(--mark); }
 .dcard-effect .vp-laurel {
-  display: inline-flex; align-items: center; gap: .07rem;
-  padding: .05rem .24rem; border-radius: 0;
-  background: none; border: 0;
+  display: inline-flex; align-items: center; gap: 1cqi; padding: 0 1cqi;
 }
-.dcard-effect .vp-laurel svg { width: clamp(11px, 19cqi, 19px); height: clamp(11px, 19cqi, 19px); }
+.dcard-effect .vp-laurel svg { width: 24cqi; height: 24cqi; }
 .dcard[data-color="blue"] .dcard-effect .vp-laurel { padding: .06rem .28rem; gap: .08rem; }
 .dcard[data-color="blue"] .dcard-effect .vp-laurel svg { width: clamp(15px, 27cqi, 28px); height: clamp(15px, 27cqi, 28px); }
-.dcard-effect.is-multi {
-  gap: .08rem;
-  font-size: clamp(10px, 16.5cqi, 16.5px);
-}
-.dcard-effect.is-multi svg { width: clamp(12px, 20cqi, 21px); height: clamp(12px, 20cqi, 21px); }
-.dcard-effect.is-multi .vp-laurel { padding: .04rem .16rem; gap: .04rem; }
-.dcard-effect.is-multi .vp-laurel svg { width: clamp(10px, 15.5cqi, 16px); height: clamp(10px, 15.5cqi, 16px); }
-.dcard-effect .coin-gain, .dcard-effect .sym-pair {
-  display: inline-flex; align-items: center; gap: .1rem;
-}
+.dcard[data-color="red"] .dcard-effect:has(> svg:nth-of-type(3)) { --mark: 29cqi; gap: 1cqi; }
+.dcard-effect .coin-gain, .dcard-effect .sym-pair { display: inline-flex; align-items: center; gap: .1rem; }
 .dcard-effect .wild-slash { opacity: .85; font-size: .85em; }
-.dcard-effect .disc-tag {
-  display: inline-flex; align-items: center; gap: .1rem;
-  padding: .05rem .2rem; border-radius: .24rem;
-  background: none; border: 0;
-  font-size: clamp(10px, 16cqi, 16px);
-}
+.dcard-effect:has(.wild-slash) { --mark: 23cqi; font-size: 15cqi; gap: 0; }
+.dcard-effect .disc-tag { display: inline-flex; align-items: center; gap: 1cqi; font-size: 21cqi; }
+.dcard-effect .disc-tag:has(.ricon + .ricon) { --mark: 28cqi; }
 .dcard-effect .disc-one { display: inline-flex; align-items: center; gap: .04rem; }
-.dcard-effect .disc-one svg { width: clamp(12px, 19cqi, 19px); height: clamp(12px, 19cqi, 19px); }
+.dcard-effect .disc-one svg { width: 20cqi; height: 20cqi; }
+.dcard-effect.is-multi, .dcard-effect:has(.sym-pair) { --mark: 18cqi; font-size: 15cqi; gap: 0; }
+.dcard-effect.is-multi .vp-laurel svg, .dcard-effect:has(.sym-pair) .vp-laurel svg { width: 13cqi; height: 13cqi; }
 
 /* Classical Artwork Body */
 .dcard-body {
@@ -885,23 +871,8 @@ button.res-row-prod { width: 100%; height: 100%; }
   background: #5b4b3a;
 }
 .dcard-body img {
-  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  display: block; width: 100%; height: 100%; object-fit: cover;
   filter: contrast(1.04) saturate(1.05);
-}
-.dcard-body::after {
-  content: ""; position: absolute; inset: 0; pointer-events: none;
-
-}
-
-/* Official Hanging Left Cost Ribbon — Bold, Immediately Readable From Across the Table */
-.dcard-cost {
-  position: absolute; left: 0; top: 0; z-index: 3;
-  display: flex; flex-direction: column; align-items: center; gap: .12rem;
-  padding: .2rem .22rem .26rem .18rem;
-  border-radius: 0 0 .4rem 0;
-  border-right: 0; border-bottom: 1.2px solid #e9cf92bb;
-  background: #493e30;
-  border-block: 0;
 }
 .cost-pip {
   display: inline-flex; align-items: center; gap: .08rem;
@@ -924,21 +895,20 @@ button.res-row-prod { width: 100%; height: 100%; }
 /* Crisp Trade-Coin Corner Disc */
 .dcard-trade-pip {
   position: absolute; right: 0; bottom: 0; z-index: 3;
-  display: inline-flex; align-items: center; gap: .06rem;
-  padding: .08rem .24rem; border-radius: .12rem;
-  font: 800 clamp(9.5px, 14.5cqi, 14.5px)/1 var(--digits);
+  display: inline-flex; align-items: center; gap: 1cqi;
+  padding: 0 2cqi; border-radius: .12rem;
+  font: 800 18cqi/1 var(--digits);
 
 }
-.dcard-trade-pip svg { width: clamp(11px, 16.5cqi, 16.5px); height: clamp(11px, 16.5cqi, 16.5px); }
+.dcard-trade-pip svg { width: 19cqi; height: 19cqi; }
 .dcard-trade-pip.is-ok { background: #473e30f2; color: #ffe99e; border: 0; }
 .dcard-trade-pip.is-no { background: #885044; color: #ffd8d0; border: 0; }
 
 /* Authentic Ivory Parchment Bottom Cartouche Nameplate */
 .dcard-name {
   position: relative; z-index: 3; flex: none;
-  height: 18%; padding: 1px 2%; text-align: center;
+  height: calc(18% - 1px); padding: 1px 2%; text-align: center;
   background: #f1e5c9;
-  border-top: 1px solid #bba886;
   font-family: var(--serif); font-weight: 750; color: #24160a;
 }
 .dcard-name svg { display: block; width: 100%; height: 100%; }
@@ -1385,26 +1355,6 @@ button.res-row-prod { width: 100%; height: 100%; }
 .col-swatch.red    { background: #b1332a; }
 .col-swatch.purple { background: #6f3b8c; }
 
-/* The table uses quoted prices. The selected card and inspection folio retain its printed cost. */
-:is(.pcard, .flight-ghost, .dlg-panel) .dcard-head { position: static; height: 26%; min-height: 0; padding: 0; }
-:is(.pcard, .flight-ghost, .dlg-panel) .dcard-body img { position: static; width: 100%; height: 100%; }
-:is(.pcard, .flight-ghost, .dlg-panel) .dcard-body::after, :is(.pcard, .flight-ghost) .dcard-cost { display: none; }
-:is(.pcard, .flight-ghost, .dlg-panel) .dcard-effect {
-  --mark: 34cqi; font-size: 23cqi; gap: 1.4cqi; max-width: 100%;
-}
-:is(.pcard, .flight-ghost, .dlg-panel) .dcard-effect svg { width: var(--mark); height: var(--mark); filter: none; }
-:is(.pcard, .flight-ghost, .dlg-panel) .dcard-effect .vp-laurel { padding: 0 1cqi; gap: 1cqi; border-width: 1px; }
-:is(.pcard, .flight-ghost, .dlg-panel) .dcard-effect .vp-laurel svg { width: 24cqi; height: 24cqi; }
-:is(.pcard, .flight-ghost, .dlg-panel) .dcard[data-color="red"] .dcard-effect:has(> svg:nth-of-type(3)) { --mark: 29cqi; gap: 1cqi; }
-:is(.pcard, .flight-ghost, .dlg-panel) .dcard-effect:has(.wild-slash) { --mark: 23cqi; font-size: 15cqi; gap: 0; }
-:is(.pcard, .flight-ghost, .dlg-panel) .dcard-effect .disc-tag { padding: 0; gap: 1cqi; font-size: 21cqi; }
-:is(.pcard, .flight-ghost, .dlg-panel) .disc-tag:has(.ricon + .ricon) { --mark: 28cqi; }
-:is(.pcard, .flight-ghost, .dlg-panel) .dcard-effect .disc-one svg { width: 20cqi; height: 20cqi; }
-:is(.pcard, .flight-ghost, .dlg-panel) .dcard-effect.is-multi, :is(.pcard, .flight-ghost, .dlg-panel) .dcard-effect:has(.sym-pair) { --mark: 18cqi; font-size: 15cqi; gap: 0; }
-:is(.pcard, .flight-ghost, .dlg-panel) .dcard-effect.is-multi .vp-laurel svg, :is(.pcard, .flight-ghost, .dlg-panel) .dcard-effect:has(.sym-pair) .vp-laurel svg { width: 13cqi; height: 13cqi; }
-:is(.pcard, .flight-ghost, .dlg-panel) .dcard-trade-pip { font-size: 18cqi; padding: 0 2cqi; gap: 1cqi; }
-:is(.pcard, .flight-ghost, .dlg-panel) .dcard-trade-pip svg { width: 19cqi; height: 19cqi; }
-:is(.pcard, .flight-ghost, .dlg-panel) .dcard-sci-combo { left: 0; right: auto; bottom: 0; }
 .pcard .dcard-head:has(.dcard-pair-preview) {
   justify-content: space-between; padding-inline: 2cqi; gap: 1cqi;
 }
@@ -1470,8 +1420,6 @@ button.res-row-prod { width: 100%; height: 100%; }
 .dcard[data-color="senator"] { --c-head:#d6c6ab; --c-head2:#807258; --c-trim:#e4d2aa; --c-ink:#312b25; }
 .dcard[data-role="conspirator"] { --c-head:#37393c; --c-head2:#26292c; --c-trim:#a8a2a4; --c-ink:#fff4dc; }
 .col-swatch.senator { background:#9b8a70; }
-.dcard[data-role="politician"] .dcard-body,.dcard[data-role="conspirator"] .dcard-body,.dcard[data-role="temple"] .dcard-body { background:var(--paper-warm); }
-.dcard[data-role="politician"] .dcard-body img,.dcard[data-role="conspirator"] .dcard-body img,.dcard[data-role="temple"] .dcard-body img { object-fit:contain; }
 .senate-power b { font:700 clamp(8px,15cqi,15px)/1 var(--serif); white-space:nowrap; }
 .dcard-effect .senate-power svg { width:clamp(12px,24cqi,23px); height:clamp(12px,24cqi,23px); }
 .dcard-effect .temple-points { gap:.08rem; white-space:nowrap; }
@@ -1984,15 +1932,6 @@ button.res-row-prod { width: 100%; height: 100%; }
 .payment-lines dt svg { width: 1.08em; height: 1.08em; }
 .payment-lines dd { margin: 0; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .12rem .7rem; color: var(--ink-muted); }
 .card-inspect-preview { aspect-ratio: var(--age-card-ratio); width: 100%; align-self:start; }
-.dlg-panel .dcard-body { background:var(--paper-warm); }
-.dlg-panel .dcard-body img { object-fit:contain; }
-.dlg-panel .dcard-cost {
-  position: static; flex: none; display: flex; flex-flow: row wrap; justify-content: center;
-  align-items: center; gap: 1.5cqi 3cqi; max-width: 100%; padding: 2cqi;
-  border: 0; border-radius: 0; background: #463321; box-shadow: none;
-}
-.dlg-panel .cost-pip { font-size: clamp(8px,12cqi,16px); }
-.dlg-panel .dcard-cost .cost-pip svg { width: 13cqi; height: 13cqi; }
 .card-pair-note { flex-basis: 100%; margin: .4rem 0 0; color: var(--ink-green-deep); font: 600 max(11px, .94rem)/1.45 var(--serif); }
 .payment-chain { display: flex; gap: .35em; align-items: center; margin: .22rem 0; font: 600 max(10px,.9rem)/1.4 var(--serif); color: var(--ink-green-deep); }
 .archive-nav { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .15rem .5rem; }
@@ -2178,34 +2117,11 @@ button.exp-chair:disabled { opacity:.7; }
 .exp-back-detail .exp-mark { width:43%; }
 .dlg-panel:has(.exp-folio) .dlg-body,.dlg-panel:has(.new-game-options) .dlg-body { overflow-y:auto; overscroll-behavior:contain; }
 
-/* A pocket view of the printed tableau, including the same illustrated backs used at the table. */
-.dlg-panel:has(.exp-target-tableau) { height:min(92%,52rem); }
-.dlg-panel:has(.exp-target-tableau) .dlg-body { display:flex; flex-direction:column; }
-.exp-folio:has(> .exp-target-tableau) {
-  flex:1; min-height:0; display:grid; place-items:center; container-type:size;
-}
-.exp-target-tableau {
-  display:grid; grid-template-columns:repeat(var(--target-width),minmax(0,1fr));
-  grid-template-rows:repeat(var(--target-rows),1fr);
-  --gutter:clamp(2px,.35rem,5px);
-  --card-width:min(76px,calc((100cqh - 4px - (var(--target-rows) - 1) * var(--gutter)) / var(--target-rows) * var(--age-card-ratio)));
-  width:min(100cqw,calc((var(--card-width) + var(--gutter)) * var(--target-width) / 2));
-  gap:var(--gutter) 0; align-items:start;
-}
-.exp-tableau-card {
-  position:relative; display:block; justify-self:center; width:calc(100% - var(--gutter)); aspect-ratio:var(--age-card-ratio);
-  min-width:0; min-height:0; padding:0; border:0; border-radius:var(--card-corner); background:transparent; cursor:pointer;
-}
-.exp-tableau-card > .dcard,.exp-tableau-card > .dcard-back { position:absolute; inset:0; }
-.exp-tableau-card .dcard-head { min-height:0; padding:0 2cqi; }
-.exp-tableau-card .dcard-effect { gap:1cqi; font-size:19cqi; }
-.exp-tableau-card .dcard-effect svg { width:25cqi; height:25cqi; }
-.exp-tableau-card .dcard-effect .vp-laurel svg,.exp-tableau-card .dcard-effect.is-multi svg { width:18cqi; height:18cqi; }
-.exp-tableau-card .dcard-cost { gap:1cqi; padding:2cqi; }
-.exp-tableau-card .cost-pip { font-size:15cqi; gap:1cqi; }
-.exp-tableau-card .dcard-cost svg { width:19cqi; height:19cqi; }
-button.exp-tableau-card:disabled { opacity:.57; cursor:default; }
-button.exp-tableau-card:is(:hover,:focus-visible):not(:disabled) { outline:2px solid var(--ink-green); outline-offset:0; }
+.dlg-panel:has(.pyramid-canvas) { height:min(92%,52rem); }
+.dlg-panel:has(.pyramid-canvas) .dlg-body { display:flex; flex-direction:column; }
+.pyramid-canvas [data-target-slot]:disabled { opacity:.56; cursor:default; }
+.pyramid-canvas :is([data-preview-slot],[data-target-slot]):enabled { cursor:pointer; }
+.pyramid-canvas :is([data-preview-slot],[data-target-slot]):focus-visible { outline:2px solid var(--ink-green); outline-offset:-2px; }
 @media (max-width:560px) {
   .exp-choices:has(img),.exp-choices:has(> :nth-child(3)):has(img) { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
@@ -2628,7 +2544,6 @@ button.exp-tableau-card:is(:hover,:focus-visible):not(:disabled) { outline:2px s
   .wonders-tray { width: 100%; }
   .wonder-mini { min-height: 0; }
 
-  .dcard-head { min-height: 1.2rem; }
 
   .draft-grid { gap: .4rem; padding: .12rem 0; }
 
@@ -2726,7 +2641,6 @@ button.exp-tableau-card:is(:hover,:focus-visible):not(:disabled) { outline:2px s
   .wonder-mini-eff svg { width: clamp(8px, 8.2cqi, 13px); height: clamp(8px, 8.2cqi, 13px); }
   .wonder-mini-eff.is-eff-4 { gap: .7cqi; font-size: clamp(6.5px, 6.2cqi, 10px); }
 
-  .dcard-head { min-height: 1.08rem; }
   .draft-grid { gap: .3rem; padding: .08rem .06rem; }
 
   #action-dock {
@@ -4521,6 +4435,13 @@ button.exp-tableau-card:is(:hover,:focus-visible):not(:disabled) { outline:2px s
     events.push({ kind: 'age_start', age: state.age, starter });
   }
 
+  function previewFirstAge(state) {
+    const preview = cloneState(state);
+    prepareAge(preview, 1);
+    beginAge(preview, preview.startSeat, []);
+    return preview;
+  }
+
   function isSlotAvailable(state, slotIndex) {
     const node = state.pyramid[slotIndex];
     if (!node || node.taken || !node.faceUp) return false;
@@ -5216,7 +5137,7 @@ button.exp-tableau-card:is(:hover,:focus-visible):not(:disabled) { outline:2px s
     AI_LEVELS,
     normalizeAiLevel,
     getAiName,
-    createGame, restoreAgeChoice, cardAge, wonderFoundation,
+    createGame, restoreAgeChoice, previewFirstAge, cardAge, wonderFoundation,
     cloneState,
     applyAction,
     getLegalActions,
@@ -8940,7 +8861,7 @@ SOFTWARE.
     discard:'弃置一张可拿的牌',discardOptional:'可再弃置一张牌',sabotage:'永久移出对手一座已建奇迹',trident:'执行另一枚军事标记',
   };
   const secret=new Set(['draw','nominate','order','removed','box','lock','curia']);
-  function interfaceFor(layer,commit,inspect,renderFace) {
+  function interfaceFor(layer,commit,inspect,renderFace,renderTableau) {
     const F=root.DuelDialogs,esc=F.esc,icons=root.DuelIcons;
     function button(label,attr,sub='',art='',artKey='',status='') {
       const picture=art?'<img alt="" src="'+art+'">':'';
@@ -8949,7 +8870,7 @@ SOFTWARE.
     }
     function open(title,body,foot={},opts={}) {
       F.openFolio(layer,{title,bodyHtml:'<div class="exp-folio" data-folio-space>'+body+'</div>',wide:true,subtitleLang:'zh-CN',...opts,...foot});
-      layer.querySelectorAll('.exp-choices,.exp-chambers,.exp-gods,.exp-target-tableau').forEach(el=>el.dataset.folioSpace='');
+      layer.querySelectorAll('.exp-choices,.exp-chambers,.exp-gods,.pyramid-canvas').forEach(el=>el.dataset.folioSpace='');
     }
     function bind(moves) {
       layer.querySelectorAll('[data-exp-act]').forEach(el=>el.onclick=()=>{F.closeFolio(layer);commit(moves[Number(el.dataset.expAct)]);});
@@ -9084,33 +9005,13 @@ SOFTWARE.
       });
     }
 
-    function printedTableau(nodes, age, indices) {
-      const width = Math.max(...nodes.map(n=>n.x))+2;
-      const rows = Math.max(...nodes.map(n=>n.row))+1;
-      const cards = nodes.filter(n=>!n.taken).map(n=>{
-        const card = D.CARD_BY_ID[n.cardId];
-        const back = card.district!==undefined ? 'senator' : card.myth ? 'temple' : card.color==='purple' ? 'guild' : 'age'+age;
-        const backName = {senator:'议员',temple:'大神庙',guild:'公会'}[back] || '时代';
-        const name = n.faceUp ? card.name : backName+'暗牌';
-        const marker = typeof n.mark==='number' ? '祭品 '+n.mark : X.myths[n.mark];
-        const index = indices?.get(String(n.slot));
-        const attrs = indices ? 'data-target-slot="'+n.slot+'" '+(index===undefined?'disabled':'data-exp-act="'+index+'"') : 'aria-haspopup="dialog" data-preview-slot="'+n.slot+'"';
-        // For a face-down slot, only its printed back and its public token enter the markup.
-        const face = n.faceUp ? renderFace(card) : '<div class="dcard-back" data-back="'+back+'"></div>';
-        return `<button type="button" class="exp-tableau-card" ${attrs}
-          style="grid-column:${n.x+1} / span 2;grid-row:${n.row+1}"
-          aria-label="第 ${n.row+1} 排，第 ${n.slot+1} 位，${esc(name)}${marker?' · '+marker:''}">
-          ${face}${icons.tableauMark(n.mark)}</button>`;
-      });
-      return `<div class="exp-target-tableau" style="--target-width:${width};--target-rows:${rows}">${cards.join('')}</div>`;
-    }
     function targetTableau(s, kind, actions) {
       const indices = new Map(actions.map((a,i)=>[a.value,i]));
       const title = {zeus:'宙斯 · 弃置任意一张牌',rear:'地产舞弊 · 免费建造最深一排的建筑',
         discard:'局势突变 · 弃置一张可拿的牌',discardOptional:'局势突变 · 可再弃置一张牌'}[kind];
       const skip = indices.get('skip');
       const foot = skip===undefined ? '' : '<button type="button" class="dlg-btn" data-exp-act="'+skip+'">跳过</button>';
-      openDecision(s,title,printedTableau(s.pyramid,s.age,indices),actions,{foot});
+      openDecision(s,title,renderTableau(s,{view:'target',targets:indices}),actions,{foot});
       layer.querySelectorAll('button[data-target-slot]:enabled').forEach(el=>{
         const node=s.pyramid[Number(el.dataset.targetSlot)];
         const restore=()=>{
@@ -9263,16 +9164,18 @@ SOFTWARE.
       F.showPrivateChoice(layer,s,()=>contents(),{onBack});
     }
     function previewOpening(s,tab,focusSlot) {
-      const layout=(s.ext.chambers?D.agoraLayouts:D.PYRAMIDS)[1],marks=R.markedSlots(s,1);
-      const nodes=layout.slots.map(n=>({...n,cardId:s.decks[1][n.slot],faceUp:n.faceUpInit,mark:s.ext.mythTokens?.[marks.indexOf(n.slot)]}));
-      open('第一时代牌阵',printedTableau(nodes,1),{}, {closeLabel:'返回',onClose:()=>{
+      const opening=E.previewFirstAge(s);
+      open('第一时代牌阵',renderTableau(opening,{view:'preview'}),{}, {closeLabel:'返回',onClose:()=>{
         board(s,tab);layer.querySelector('[data-preview-opening]').focus({preventScroll:true});
       }});
-      layer.querySelectorAll('[data-preview-slot]').forEach(el=>el.onclick=()=>{
-        const node=nodes[Number(el.dataset.previewSlot)];
-        const restore=()=>previewOpening(s,tab,node.slot);
-        if(node.faceUp) F.showCardInfo(layer,s,null,D.CARD_BY_ID[node.cardId],renderFace,restore);
-        else inspectBack(el.querySelector('.dcard-back').dataset.back,node.mark,restore);
+      layer.querySelectorAll('[data-preview-slot]').forEach(el=>{
+        const node=opening.pyramid[Number(el.dataset.previewSlot)];
+        const show=()=>{
+          const restore=()=>previewOpening(s,tab,node.slot);
+          if(node.faceUp) F.showCardInfo(layer,opening,opening.turn,D.CARD_BY_ID[node.cardId],renderFace,restore,node.slot);
+          else inspectBack(el.querySelector('.dcard-back').dataset.back,node.mark,restore);
+        };
+        el.onclick=show;F.bindInspection(el,show);
       });
       if(focusSlot!=null) layer.querySelector('[data-preview-slot="'+focusSlot+'"]').focus({preventScroll:true});
     }
@@ -9380,7 +9283,7 @@ SOFTWARE.
   const dialogLayer = $('dialog-layer');
   const toastLayer = $('toast-layer');
 
-  const expansionUI=root.DuelExpansionTable.interfaceFor(dialogLayer,commitAction,inspectChoiceBoard,renderCardFaceHtml);
+  const expansionUI=root.DuelExpansionTable.interfaceFor(dialogLayer,commitAction,inspectChoiceBoard,renderCardFaceHtml,renderTableauHtml);
   function loadPrefs() {
     const fallbackLevel = state?.mode === 'ai'
       ? Engine.normalizeAiLevel(state.aiLevel, 'master')
@@ -9637,16 +9540,6 @@ SOFTWARE.
     return '';
   }
 
-  function renderCardCostStrip(card) {
-    const items = [];
-    const cost = card.cost || {};
-    if (cost.coins) items.push(`<span class="cost-pip">${Icons.ui('coin')}${cost.coins}</span>`);
-    for (const r of Data.RESOURCES) {
-      if (cost[r]) items.push(`<span class="cost-pip">${Icons.resource(r)}${cost[r]}</span>`);
-    }
-    return items.length ? `<div class="dcard-cost">${items.join('')}</div>` : '';
-  }
-
   function renderCardFaceHtml(card, ownedChains = null, extraHtml = '', pendingPair = false) {
     const matched = ownedChains?.has(card.chainIn || card.myth);
     const linkName = card.myth ? root.DuelExpansionData.myths[card.myth]+'神话标记' : Data.CHAIN_META[card.chainIn]?.name;
@@ -9674,7 +9567,6 @@ SOFTWARE.
             ${chainIn}${chainOut}
             ${extraHtml}
           </div>
-          ${renderCardCostStrip(card)}
           <div class="dcard-name"><svg viewBox="0 0 ${nameWidth + 12} 122" role="img" aria-label="${name}" focusable="false"><text x="6" y="96" font-size="100" textLength="${nameWidth}" lengthAdjust="spacingAndGlyphs" fill="currentColor">${name}</text></svg></div>
         </div>
       </div>
@@ -10639,43 +10531,48 @@ SOFTWARE.
     });
   }
 
-  function renderPyramidStage() {
-    const layout = (state.ext?.chambers?Data.agoraLayouts:Data.PYRAMIDS)[state.age];
+  function renderTableauHtml(board, {view='table', targets, selected, revealed}={}) {
+    const layout = (board.ext?.chambers?Data.agoraLayouts:Data.PYRAMIDS)[board.age];
     const maxX = Math.max(...layout.slots.map(s => s.x));
-    const seat = state.turn;
-    const ownedChains = Engine.getBuildingLinks(state, seat);
-    const myScience = Engine.getScienceCounts(state.players[seat]);
+    const seat = board.turn;
+    const ownedChains = Engine.getBuildingLinks(board, seat);
+    const myScience = Engine.getScienceCounts(board.players[seat]);
     const myUniqueSci = Object.keys(myScience).length;
-    const locked = isAiTurn() || state.phase !== 'play';
-
-    const cardsHtml = state.pyramid.map(node => {
+    const slotAttr = {table:'data-slot',preview:'data-preview-slot',target:'data-target-slot'}[view];
+    const cardsHtml = board.pyramid.map(node => {
       if (node.taken) return '';
       const style = `--x:${node.x};--row:${node.row};--odd-row:${node.row % 2};`;
+      const position = view==='table' ? '' : `第 ${node.row+1} 排，第 ${node.slot+1} 位，`;
+      let attrs = `${slotAttr}="${node.slot}" style="${style}"`;
+      if (targets) {
+        const index=targets.get(String(node.slot));
+        attrs+=index===undefined?' disabled':' data-exp-act="'+index+'"';
+      } else if (view==='preview') attrs+=' aria-haspopup="dialog"';
       if (!node.faceUp) {
         const isGuild = Data.CARD_BY_ID[node.cardId].color === 'purple';
-        const back = cardBackType(state.age, isGuild, node.cardId);
+        const back = cardBackType(board.age, isGuild, node.cardId);
         const label = { guild:'公会', temple:'大神庙', senator:'议员' }[back] || '时代';
         const mark = typeof node.mark === 'number' ? '祭品 '+node.mark : root.DuelExpansionData.myths[node.mark];
-        const tag = mark ? 'button' : 'div';
+        const tag = mark || view!=='table' ? 'button' : 'div';
         return `
-          <${tag} ${mark?'type="button" aria-haspopup="dialog"':''} class="pcard is-covered is-facedown" style="${style}" data-slot="${node.slot}" aria-label="${label}暗牌${mark?' · '+mark:''}">
+          <${tag} ${tag==='button'?'type="button"':''} ${view==='table' && mark?'aria-haspopup="dialog"':''} class="pcard is-covered is-facedown" ${attrs} aria-label="${position}${label}暗牌${mark?' · '+mark:''}">
             ${renderCardBack(back)}
             ${Icons.tableauMark(node.mark)}
           </${tag}>
         `;
       }
       const card = Data.CARD_BY_ID[node.cardId];
-      const avail = Engine.isSlotAvailable(state, node.slot);
-      const pay = avail ? Engine.evaluateCost(state, seat, card, 'card') : null;
-      const isSel = selectedSlot === node.slot;
-      const revealedNow = justRevealedSlots.has(node.slot);
-      const pairs = state.phase === 'play' && myScience[card.science] === 1;
+      const avail = Engine.isSlotAvailable(board, node.slot);
+      const pay = avail ? Engine.evaluateCost(board, seat, card, 'card') : null;
+      const isSel = selected === node.slot;
+      const revealedNow = revealed?.has(node.slot);
+      const pairs = board.phase === 'play' && myScience[card.science] === 1;
       const pendingPair = pairs && (!avail || !pay.affordable);
-      const scienceVictory = state.phase === 'play' && pay?.affordable && card.science && !myScience[card.science] && myUniqueSci === 5;
-      const freeBuild = state.phase === 'play' && pay?.totalCoins === 0;
+      const scienceVictory = board.phase === 'play' && pay?.affordable && card.science && !myScience[card.science] && myUniqueSci === 5;
+      const freeBuild = board.phase === 'play' && pay?.totalCoins === 0;
 
       let priceTag = '';
-      if (avail && pay && state.phase === 'play') {
+      if (avail && pay && board.phase === 'play') {
         if (!pay.affordable) {
           priceTag = `<span class="dcard-trade-pip is-no">${Icons.ui('coin')}${pay.totalCoins}</span>`;
         } else if (pay.totalCoins > 0) {
@@ -10694,18 +10591,22 @@ SOFTWARE.
       ].filter(Boolean).join(' ');
 
       return `
-        <button type="button" class="${cls}" style="${style}" data-slot="${node.slot}" aria-keyshortcuts="I" aria-description="长按查看详情" aria-label="${Dialogs.esc(card.name)}${pendingPair ? ' · 待配' : ''}">
+        <button type="button" class="${cls}" ${attrs} aria-keyshortcuts="I" aria-description="长按查看详情" aria-label="${position}${Dialogs.esc(card.name)}${pendingPair ? ' · 待配' : ''}">
           ${renderCardFaceHtml(card, avail ? ownedChains : null, priceTag, pendingPair)}
         </button>
       `;
     }).join('');
 
-    stageEl.innerHTML = `
-      <div class="pyramid-canvas" data-age="${state.age}" style="--max-x:${maxX};--rows:${layout.rowCount};">
+    return `
+      <div class="pyramid-canvas" data-age="${board.age}" style="--max-x:${maxX};--rows:${layout.rowCount};">
         ${cardsHtml}
       </div>
     `;
+  }
 
+  function renderPyramidStage() {
+    const locked = isAiTurn() || state.phase !== 'play';
+    stageEl.innerHTML = renderTableauHtml(state,{selected:selectedSlot,revealed:justRevealedSlots});
     justRevealedSlots = new Set();
 
     stageEl.querySelectorAll('button[data-slot]').forEach(btn => {
