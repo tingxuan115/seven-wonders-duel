@@ -2570,11 +2570,14 @@ button.exp-chair:disabled { opacity:.7; }
   :root { --mat-light-direction: 180deg; --mat-position: 87% center; }
   #playfield {
     --tool-size: clamp(36px, 11.3cqw, 48px);
-    padding: 1.8cqh 1.2cqw;
+    --crown-row: calc(max(24px, 2.1rem) + .08rem);
+    --table-inset-y: 1.8cqh;
+    --crown-height: min(var(--tool-size), calc(var(--crown-row) + var(--table-inset-y)));
+    padding: var(--table-inset-y) 1.2cqw;
     --side-rail: clamp(32px, 7.5cqw, 52px);
     grid-template-columns: var(--side-rail) minmax(0, 1fr) var(--side-rail);
     --seat-band: min(21cqh, 14.2rem);
-    grid-template-rows: var(--tool-size) var(--seat-band) minmax(0, 1fr) auto var(--seat-band);
+    grid-template-rows: var(--crown-row) var(--seat-band) minmax(0, 1fr) auto var(--seat-band);
     grid-template-areas:
       "menu  menu  menu"
       "seat1 seat1 seat1"
@@ -2588,16 +2591,18 @@ button.exp-chair:disabled { opacity:.7; }
   #conflict-zone { --rail-inset:.6rem; }
   #table-crown::before, #table-crown::after { content: none; }
   #status-ribbon {
-    grid-area: menu; justify-self: start; align-self: center; max-width: calc(100% - var(--toolbar-width) - 6px);
+    grid-area: menu; justify-self: start; align-self: end; height:var(--crown-height); max-width: calc(100% - var(--toolbar-width) - 6px);
     flex-direction: row; align-items: center; min-width: 0; padding: 0 .25rem;
     font-size: clamp(14px, 3.95cqw, 21px);
   }
   #status-ribbon .status-main { flex-wrap: nowrap; gap: clamp(5px, 1.4cqw, 10px); }
   #status-ribbon .age-pill { flex:none; font-size:clamp(12px, 3.45cqw, 18px); }
   #toolbar {
-    grid-area: menu; justify-self: end; z-index: 45; align-self: center;
-    position: relative; width: var(--toolbar-width);
+    grid-area: menu; justify-self: end; z-index: 45; align-self: end;
+    position: relative; width: var(--toolbar-width); height: var(--crown-height);
   }
+  #toolbar .tool-btn { height:var(--crown-height); aspect-ratio:auto; }
+  #toolbar .tool-btn svg { width:calc(.55 * var(--tool-size)); height:calc(.55 * var(--tool-size)); }
   .progress-bar {
     /* Five equal slots occupy the middle fifteen of the military track's nineteen cells. */
     grid-area: seals; display: grid; grid-template-rows: repeat(5,minmax(0,1fr));
@@ -2712,7 +2717,10 @@ button.exp-chair:disabled { opacity:.7; }
       Fixed geometry from first draft pick onward
    ========================================================================== */
 @media (orientation: portrait) and (aspect-ratio > 3/5) {
-  #playfield { padding: max(3px, .65cqh) .65cqw; row-gap: .18rem; }
+  #playfield {
+    --table-inset-y:max(3px, .65cqh); --crown-row:calc(max(24px, 2.25rem) + .08rem);
+    padding:var(--table-inset-y) .65cqw; row-gap:.18rem;
+  }
   .pyramid-canvas { --min-reveal: .43; }
 
   .city-leaf {
@@ -2737,7 +2745,8 @@ button.exp-chair:disabled { opacity:.7; }
     font-size: clamp(9.5px, 2.5vw, 12.5px);
   }
   #playfield {
-    padding: 1.4cqh .32rem;
+    --table-inset-y:1.4cqh;
+    padding: var(--table-inset-y) .32rem;
     --seat-band: min(22.4cqh, 18.8rem);
     row-gap: .2rem;
   }
@@ -2781,7 +2790,7 @@ button.exp-chair:disabled { opacity:.7; }
   #playfield {
     padding: 1.8cqh 1.4cqw;
     grid-template-columns: minmax(14.8rem, 1.4fr) minmax(0, 2.3fr) minmax(14.8rem, 1.4fr);
-    grid-template-rows: clamp(50px, 13.8cqh, 59px) minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(0, 1fr) auto;
     grid-template-areas:
       "crown crown crown"
       "seat0 arena seat1"
@@ -2790,10 +2799,13 @@ button.exp-chair:disabled { opacity:.7; }
   }
 
   #table-crown {
-    grid-template-columns: minmax(var(--toolbar-width), 1fr) minmax(0, 4.4fr) minmax(var(--toolbar-width), 1fr);
+    grid-template-columns: minmax(9.2rem, 1fr) minmax(0, 4.4fr) minmax(9.2rem, 1fr);
     align-items: center; gap: 0; padding: .14rem .26rem .18rem;
   }
   #status-ribbon { padding: 0 .22rem 0 .15rem; }
+  /* Let the conflict board set the original row height. Ink can use the outer insets. */
+  #status-ribbon, #toolbar { contain:size; min-height:0; align-self:stretch; }
+  #toolbar { margin-inline-end:calc(-1 * min(1.2cqw, 8px)); grid-template-rows:minmax(0,1fr); }
 
   #conflict-zone { --rail-inset:.28rem; padding: 0 .4rem; gap: .16rem; }
   .progress-bar { min-height: 2.35rem; }
