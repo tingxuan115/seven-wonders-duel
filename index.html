@@ -55,6 +55,7 @@
   --paper-edge: 0 2px 6px rgba(42, 31, 18, 0.2);
   --gold: #d5a546;
   --chain-gold: #ffdb8b;
+  --myth-charcoal: #35303c;
   --gold-bright: #f7e19b;
   --gold-dark: #845a20;
   --card-brown: #78503c;
@@ -858,6 +859,7 @@ button.res-row-prod { width: 100%; height: 100%; }
 }
 
 .pcard {
+  --rim:clamp(1.5px,calc(var(--cw) * .034),2.6px);
   position: absolute;
   left: calc(var(--x) * var(--step-x));
   top: calc(var(--row) * var(--step-y) + var(--odd-row) * var(--back-row-offset, 0px));
@@ -869,18 +871,13 @@ button.res-row-prod { width: 100%; height: 100%; }
 }
 .pcard.is-covered { filter: brightness(.88) saturate(.92); cursor: pointer; }
 .pcard.is-covered.is-facedown { cursor: default; }
-.pcard.will-uncover {
-  filter: brightness(1.06) saturate(1.04);
+.uncover-rim {
+  position:absolute; inset:calc(var(--rim) * -.5); z-index:6; pointer-events:none;
+  width:calc(100% + var(--rim)); height:calc(100% + var(--rim)); overflow:visible;
 }
-.pcard.will-uncover::before {
-  content: "▲";
-  position: absolute; left: 50%; top: -.56rem; transform: translateX(-50%);
-  z-index: 12; pointer-events: none;
-  padding: .04rem .26rem; border-radius: 0;
-  background: #e4d1a3;
-  border: 0; color: #2b1806;
-  font: 800 .52rem/1 var(--serif);
-
+.uncover-rim rect {
+  fill:none; stroke:var(--myth-charcoal); stroke-width:var(--rim);
+  stroke-linecap:round; stroke-dasharray:2.2 1.8;
 }
 .pcard.is-available { cursor: pointer; }
 .pcard:focus-visible { outline: 0; }
@@ -889,7 +886,6 @@ button.res-row-prod { width: 100%; height: 100%; }
   border:1.5px dashed var(--ivory); box-shadow:inset 0 0 0 1px var(--indigo-deep);
 }
 .pcard.is-selected {
-  --rim:clamp(1.5px,calc(var(--cw) * .034),2.6px);
   z-index:40;
   box-shadow:0 0 0 var(--rim) var(--chain-gold), 0 0 0 calc(var(--rim) + .65px) #96713c,
     0 0 4px 1px rgb(232 189 111 / .24);
@@ -915,8 +911,15 @@ button.res-row-prod { width: 100%; height: 100%; }
 }
 @media (prefers-reduced-motion:no-preference) {
   .pcard.is-selected::after { animation:card-rim-glint 4.8s linear infinite; }
+  .uncover-rim rect { animation:uncover-march 1.1s linear infinite; }
+  #surface[data-holding] .uncover-rim rect,
+  body:has(#dialog-layer:not(:empty)) .uncover-rim rect { animation-play-state:paused; }
   #surface[data-holding] .pcard.is-selected::after,
   body:has(#dialog-layer:not(:empty)) .pcard.is-selected::after { animation-play-state:paused; }
+}
+@keyframes uncover-march {
+  from { stroke-dashoffset:0; }
+  to { stroke-dashoffset:-4; }
 }
 @keyframes card-rim-glint {
   from { --card-glint-angle:-34deg; }
@@ -1605,7 +1608,7 @@ button.res-row-prod { width: 100%; height: 100%; }
 .exp-mark[data-mark="east"] { --mark-ink:#203d2b; }
 .exp-mark[data-mark="coast"] { --mark-ink:#473219; }
 .exp-mark[data-mark="greek"] { --mark-ink:#19384b; }
-.exp-mark[data-mark="nile"] { --mark-ink:#35303c; }
+.exp-mark[data-mark="nile"] { --mark-ink:var(--myth-charcoal); }
 .exp-mark[data-mark="rome"] { --mark-ink:#542622; }
 .exp-mark .back-device { display:block; width:100%; height:100%; }
 /* A fine second impression follows the device itself across the patterned paper. */
@@ -10461,25 +10464,29 @@ SOFTWARE.
 
   // ---- Zero-Reflow In-Place Selection Sync (NO Pyramid Rebuild, NO Screen Jump!) ----
 
+  function updateUncoverRim(button, slot) {
+    const rim=button.lastElementChild;
+    const hasRim=rim?.classList.contains('uncover-rim') === true;
+    const blockers=state.pyramid[slot].coveredBy;
+    const willUncover=selectedSlot!==null && state.phase==='play' && blockers.includes(selectedSlot) &&
+      blockers.every(id=>id===selectedSlot || state.pyramid[id].taken);
+    if (hasRim===willUncover) return;
+    if (willUncover) {
+      button.insertAdjacentHTML('beforeend',
+        '<svg class="uncover-rim" aria-hidden="true" focusable="false"><rect width="100%" height="100%" rx="6%" ry="3.96%" pathLength="100"/></svg>');
+    } else rim.remove();
+  }
+
   function syncSelectionUI() {
     printedMarkup.delete(stageEl);
     seatEls.forEach(el=>printedMarkup.delete(el));
     surfaceEl.dataset.picking = String(pickingWonder);
-    const willUncover = new Set();
-    if (selectedSlot !== null && state.phase === 'play') {
-      for (const node of state.pyramid) {
-        if (node.taken || !node.coveredBy.includes(selectedSlot)) continue;
-        const otherBlockers = node.coveredBy.filter(id => id !== selectedSlot && !state.pyramid[id].taken);
-        if (otherBlockers.length === 0) willUncover.add(node.slot);
-      }
-    }
-
     stageEl.querySelectorAll('.pcard[data-slot]').forEach(el => {
       const slot = Number(el.dataset.slot);
       printedMarkup.delete(el);
       el.classList.toggle('is-selected', slot === selectedSlot);
       if (el.hasAttribute('aria-pressed')) el.setAttribute('aria-pressed', String(slot === selectedSlot));
-      el.classList.toggle('will-uncover', willUncover.has(slot));
+      updateUncoverRim(el,slot);
     });
 
     const activeSeat = state.turn;
@@ -11682,6 +11689,7 @@ SOFTWARE.
           flipped=true;
         }
       }
+      updateUncoverRim(el,card.slot);
       if (!old.has(card.slot)) canvas.insertBefore(el,next);
       old.delete(card.slot);
       next=el;
