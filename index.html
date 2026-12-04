@@ -483,7 +483,7 @@ svg { display: inline-block; vertical-align: middle; flex: none; }
   grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center;
 }
 .ledger-line > :is(.ledger-label, .ledger-caption) {
-  grid-column: 1 / span calc(1 + var(--ledger-columns) - var(--row-slots));
+  grid-column: 1;
 }
 .ledger-label {
   color: var(--ink-body); font: 600 var(--label-size)/1.1 var(--serif);
@@ -491,7 +491,7 @@ svg { display: inline-block; vertical-align: middle; flex: none; }
 }
 .ledger-caption { display: flex; align-items: center; gap: .18rem; }
 .ledger-values {
-  grid-column: span var(--row-slots) / -1; display: grid; grid-template-columns: subgrid;
+  grid-column: 2 / -1; display: grid; grid-template-columns: subgrid;
   place-items: center; min-width: 0; height: 100%;
 }
 .resource-heading { grid-row: 1; }
@@ -766,22 +766,31 @@ button.res-row-prod { width: 100%; height: 100%; }
 .final-tableau-stage { position:relative; width:100%; height:clamp(180px,70cqw,330px); container-type:size; }
 #surface[data-settled] #action-dock { display:none; }
 .rematch-button {
-  flex:none; display:flex; align-items:center; justify-content:center; gap:.56em;
-  min-height:44px; width:min(94%,300px); margin:clamp(4px,1.5cqh,14px) 0 0; padding:4px 8px;
-  border:0; background:transparent; color:#203f3c; cursor:pointer;
-  font:750 clamp(16px,1.5rem,22px)/1.2 var(--serif); letter-spacing:.1em;
+  flex:none; display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  align-items:center; gap:clamp(9px,2.8cqw,23px);
+  width:min(100%,540px); min-height:clamp(66px,19cqh,96px);
+  margin:clamp(4px,1.5cqh,10px) 0 0; padding:4px clamp(2px,3cqw,20px);
+  border:0; background:transparent; color:#203e3b; cursor:pointer;
+  font:750 clamp(22px,5.9cqw,33px)/1.15 var(--serif);
 }
-.rematch-button::before,.rematch-button::after { content:""; height:1px; width:clamp(19px,5cqw,40px); background:#806e48; }
-.rematch-button .uicon { width:1em; height:1em; color:#72552c; }
+.rematch-label { display:inline-flex; align-items:center; gap:.42em; letter-spacing:.13em; white-space:nowrap; }
+.rematch-label .uicon { width:.95em; height:.95em; color:#795b30; }
+.rematch-rule { height:8px; position:relative; color:#897147; }
+.rematch-rule::before { content:""; position:absolute; inset:50% 7px auto 0; border-top:1px solid currentColor; }
+.rematch-rule::after {
+  content:""; position:absolute; top:50%; right:1px; width:4px; height:4px;
+  border:1px solid currentColor; transform:translateY(-50%) rotate(45deg);
+}
+.rematch-rule:last-child { transform:scaleX(-1); }
 .rematch-button:focus-visible { outline:1px solid currentColor; outline-offset:-2px; }
-@media (hover:hover) { .rematch-button:hover span { text-decoration:underline; text-underline-offset:.24em; } }
+@media (hover:hover) { .rematch-button:hover { color:#102e2a; } .rematch-button:hover .rematch-rule { color:#60441f; } }
 .rematch-button:active { transform:translateY(1px); }
 
 @media (orientation:landscape) {
   #surface[data-settled] #arena-zone { grid-row:2 / 4; }
 }
 @media (orientation:portrait) and (max-height:600px) {
-  #surface[data-settled] #playfield { --seat-band:min(20cqh,114px); }
+  #surface[data-settled] #playfield { --seat-band:min(18.6cqh,108px); }
 }
 @container (max-height:340px) {
   .final-tally .score-table { font-size:clamp(11px,min(3.35cqw,3.9cqh),14px); }
@@ -789,7 +798,11 @@ button.res-row-prod { width: 100%; height: 100%; }
   .final-tally .score-table tfoot td { font-size:clamp(14px,4.2cqw,19px); }
   .final-verdict { padding-bottom:4px; }
   .final-verdict p { margin-top:2px; }
-  .rematch-button { margin-top:3px; }
+  .rematch-button { min-height:58px; margin-top:3px; }
+}
+
+@media (orientation:portrait) and (min-height:670px) {
+  .rematch-button { min-height:72px; }
 }
 
 /* ---- Overlapping Age Pyramid (Official 44x67 Slim Architectural Proportion) ---- */
@@ -2411,7 +2424,7 @@ button.exp-chair:disabled { opacity:.7; }
   min-height: clamp(68px, 8.8rem, 116px); align-items: center; padding-inline-end: 50%;
 }
 .dlg-panel:has(.new-game-options) h2 { font-size: max(20px, 1.7rem); }
-.dlg-panel:has(.new-game-options) .dlg-header::before, .victory-banner::before {
+.dlg-panel:has(.new-game-options) .dlg-header::before {
   content: ""; position: absolute; pointer-events: none; right: 5%; top: 5%; bottom: 0; width: 45%;
   background: var(--folio-harbor) right bottom / contain no-repeat;
   mix-blend-mode: multiply; opacity: .87;
@@ -11089,7 +11102,7 @@ SOFTWARE.
               <button type="button" class="stat-chip coins" aria-haspopup="dialog" aria-label="国库 ${p.coins} 金${p.reserve?'，神币 '+p.reserve+' 枚':''}，查阅城邦档案">${Icons.ui('coin')}<b>${p.coins}</b>${p.reserve?'<small class="reserve-coins">+'+p.reserve+'</small>':''}</button>
               <button type="button" class="stat-chip vp" data-open-scores aria-label="实时得分明细，${score.total} 分">${Icons.ui('vp')}<b>${score.total}</b></button>
             </div>
-            <div class="city-dashboard" style="--ledger-columns:${Data.RESOURCES.length}; --row-slots:${Data.RESOURCES.length}; --symbol-columns:${symbolColumns}">
+            <div class="city-dashboard" style="--ledger-columns:${Data.RESOURCES.length}; --symbol-columns:${symbolColumns}">
               <div class="ledger-values resource-heading">${resourceIcons}</div>
               <div class="ledger-line">
                 <span class="ledger-label">产出</span><div class="ledger-values">${amounts}</div>
@@ -11323,7 +11336,9 @@ SOFTWARE.
     updateBoardMarkup(stageEl,`<section class="final-record" tabindex="0" aria-label="终局得分明细">
       <div class="final-tally">${Dialogs.finalScoreHtml(state)}${tableau}</div></section>
       <button type="button" class="rematch-button" id="dock-new-game">
-        ${Icons.ui('replay')}<span>再来一局</span>
+        <span class="rematch-rule" aria-hidden="true"></span>
+        <span class="rematch-label">${Icons.ui('replay')}再来一局</span>
+        <span class="rematch-rule" aria-hidden="true"></span>
       </button>`);
     stageEl.querySelector('#dock-new-game').onclick = () => openNewGameDialog();
   }
