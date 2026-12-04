@@ -29,6 +29,7 @@
   --ivory: #faf5e9;
   --paper: #f3ecdc;
   --paper-warm: #eae0cb;
+  --folio-shade:rgba(43,33,22,.47);
   --folio-stock: #efddb7;
   --folio-edge: #735638;
   --folio-paper: linear-gradient(105deg, #84582223, transparent 6%, transparent 83%, #a8773424),
@@ -1039,16 +1040,6 @@ button.res-row-prod { width: 100%; height: 100%; }
 }
 .pcard.is-facedown { filter: none; }
 
-/* 3D Flip Reveal Animation */
-.pcard.just-revealed { perspective: 700px; }
-.pcard.just-revealed .dcard {
-  animation: card-flip-reveal .44s cubic-bezier(.22, 1, .36, 1) both;
-}
-@keyframes card-flip-reveal {
-  0% { transform: rotateY(88deg) scale(.94); filter: brightness(1.3); }
-  60% { filter: brightness(1.1); }
-  100% { transform: rotateY(0deg) scale(1); filter: brightness(1); }
-}
 
 /* ---- Wonder Draft 2x2 Monumental Showcase (Official Left Cost Rail + Pure Icon Strip) ---- */
 .draft-grid {
@@ -1139,6 +1130,10 @@ button.res-row-prod { width: 100%; height: 100%; }
   mask: var(--mask-wash) center / 100% 108% no-repeat;
 }
 .dock-card-text { min-width: 0; overflow: hidden; }
+.tableau-prompt { display:flex; align-items:baseline; justify-content:center; gap:.65em; color:var(--ink-body); font:600 clamp(11px,1rem,16px)/1.25 var(--serif); }
+.tableau-prompt b { color:var(--indigo-deep); white-space:nowrap; }
+#action-dock:has(.tableau-prompt) { flex-direction:row; flex-wrap:nowrap; align-items:center; justify-content:center; }
+#action-dock [data-skip-target] { min-width:4.2em; min-height:min(100%,max(32px,2.6rem)); }
 .dock-card-text b { display: block; font: 750 .86rem/1.15 var(--serif); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dock-card-text small { display: block; font: 600 .7rem/1.18 var(--serif); color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dock-actions { display: flex; align-items: center; gap: .62rem; flex-wrap: nowrap; flex: none; }
@@ -1321,7 +1316,6 @@ button.res-row-prod { width: 100%; height: 100%; }
   text-shadow:0 1px 5px #f8efdae6;
   background:radial-gradient(ellipse 62% 21% at center,#f6ebd7ab,transparent);
 }
-@keyframes curtain-out { from { opacity: 1; } to { opacity: 0; } }
 
 /* ============================================================================
    SPLENDOR-CALIBER CEREMONIAL UNVEILING STAGES (Wonders, Progress Tokens, Loot)
@@ -1331,19 +1325,16 @@ button.res-row-prod { width: 100%; height: 100%; }
   display: grid; place-items: center; overflow: hidden; cursor: pointer;
   background: #322e27c9;
   backdrop-filter: blur(2.5px); -webkit-backdrop-filter: blur(2.5px);
-  animation: ceremony-in .28s cubic-bezier(.18, .86, .32, 1) both;
 }
-.ceremony-stage.is-leaving { animation: curtain-out .24s ease-in forwards; }
-@keyframes ceremony-in { from { opacity: 0; } to { opacity: 1; } }
+.ceremony-stage.is-leaving .ceremony-content { opacity:0; transition-duration:.22s; }
 
 .ceremony-content {
   position: relative; z-index: 2;
   display: flex; flex-direction: column; align-items: center; gap: .75rem;
-  animation: ceremony-rise .38s cubic-bezier(.18, .88, .3, 1.06) both;
+  transition: opacity .38s ease-out, transform .38s cubic-bezier(.18,.88,.3,1.06);
 }
-@keyframes ceremony-rise {
-  from { opacity: 0; transform: translateY(22px) scale(.86); }
-  to   { opacity: 1; transform: translateY(0) scale(1); }
+@starting-style {
+  .ceremony-content { opacity:0; transform:translateY(22px) scale(.86); }
 }
 
 .ceremony-kicker {
@@ -1381,10 +1372,25 @@ button.res-row-prod { width: 100%; height: 100%; }
   max-width:calc(100% - 24px); max-height:calc(100% - 20px);
   padding:0; border:0; overflow:auto; color:#352d23; background:#eee2c4;
   box-shadow:0 12px 46px #100e0ac9; border-radius:2px;
-  animation:invocation-arrive .45s cubic-bezier(.15,.76,.25,1) both;
+  transition:opacity .45s ease-out, transform .45s cubic-bezier(.15,.76,.25,1);
 }
 .invocation-stage[data-seat="1"] { --invocation-seat:#934e3b; }
 .invocation-stage::backdrop { background:#242923bd; backdrop-filter:blur(2px); -webkit-backdrop-filter:blur(2px); }
+/* Match the shade on either side of a ceremony, including back-to-back choices. */
+.ceremony-stage, .invocation-stage::backdrop {
+  --start-shade:transparent; --end-shade:transparent; --start-blur:0px; --end-blur:0px;
+  transition:background-color .16s ease-out, backdrop-filter .16s ease-out;
+}
+.ceremony-stage[data-from="folio"], .invocation-stage[data-from="folio"]::backdrop { --start-shade:var(--folio-shade); }
+.ceremony-stage[data-to="folio"], .invocation-stage[data-to="folio"]::backdrop { --end-shade:var(--folio-shade); }
+.ceremony-stage[data-from="invocation"], .invocation-stage[data-from="invocation"]::backdrop { --start-shade:#242923bd; --start-blur:2px; }
+.ceremony-stage[data-to="invocation"], .invocation-stage[data-to="invocation"]::backdrop { --end-shade:#242923bd; --end-blur:2px; }
+.ceremony-stage:is([data-from="wonder"],[data-from="token"]), .invocation-stage:is([data-from="wonder"],[data-from="token"])::backdrop { --start-shade:#322e27b5; --start-blur:2.5px; }
+.ceremony-stage:is([data-to="wonder"],[data-to="token"]), .invocation-stage:is([data-to="wonder"],[data-to="token"])::backdrop { --end-shade:#322e27b5; --end-blur:2.5px; }
+@starting-style {
+  .ceremony-stage, .invocation-stage[open]::backdrop { background-color:var(--start-shade); backdrop-filter:blur(var(--start-blur)); }
+}
+.ceremony-stage.is-leaving, .invocation-stage.is-leaving::backdrop { background-color:var(--end-shade); backdrop-filter:blur(var(--end-blur)); }
 .invocation-print {
   display:grid; width:100%; padding:0; border:0; margin:0; background:transparent; color:inherit;
   font:inherit; text-align:center; cursor:pointer; touch-action:manipulation;
@@ -1408,9 +1414,10 @@ button.res-row-prod { width: 100%; height: 100%; }
 .invocation-actor svg { display:block; width:18px; height:18px; }
 .invocation-caption strong { color:#392d20; font:750 clamp(24px,6vw,35px)/1.18 var(--serif); letter-spacing:.05em; }
 .invocation-effect { color:#554530; font:600 clamp(12px,3vw,16px)/1.45 var(--serif); text-wrap:pretty; }
-.invocation-stage.is-leaving { animation:invocation-dismiss .18s ease-in both; }
-@keyframes invocation-arrive { from { opacity:0; transform:translateY(9px) scale(.975); } to { opacity:1; transform:none; } }
-@keyframes invocation-dismiss { to { opacity:0; transform:translateY(-4px); } }
+.invocation-stage.is-leaving { opacity:0; transform:translateY(-4px); transition-duration:.16s; }
+@starting-style {
+  .invocation-stage[open] { opacity:0; transform:translateY(9px) scale(.975); }
+}
 @keyframes invocation-light { from { transform:translateX(-44%); } to { transform:translateX(45%); } }
 @media (orientation:landscape) and (max-height:550px) {
   .invocation-stage { width:min(80vw,660px,170vh); }
@@ -1620,7 +1627,7 @@ button.res-row-prod { width: 100%; height: 100%; }
 #dialog-layer:empty { display: none; }
 .dlg-shade {
   position: absolute; inset: 0; pointer-events: auto;
-  background: rgba(43, 33, 22, .47);
+  background: var(--folio-shade);
 }
 .dlg-frame {
   position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
@@ -2333,7 +2340,10 @@ button.exp-chair:disabled { opacity:.7; }
 
 .dlg-panel:has(.pyramid-canvas) { height:min(92%,52rem); }
 .dlg-panel:has(.pyramid-canvas) .dlg-body { display:flex; flex-direction:column; }
-.pyramid-canvas [data-target-slot]:disabled { opacity:.56; cursor:default; }
+.pyramid-canvas[data-target-kind]:not([data-target-kind="zeus"]) [data-target-slot]::before {
+  content:""; position:absolute; inset:0; z-index:11; pointer-events:none;
+  border:2px solid #b9954d; border-radius:inherit;
+}
 .pyramid-canvas :is([data-preview-slot],[data-target-slot]):enabled { cursor:pointer; }
 .pyramid-canvas :is([data-preview-slot],[data-target-slot]):focus-visible { outline:2px solid var(--ink-green); outline-offset:-2px; }
 @media (max-width:560px) {
@@ -6212,8 +6222,10 @@ button.exp-chair:disabled { opacity:.7; }
   function clearPresentation() {
     cancelPresentation?.();
   }
-  function present(element, duration, fade, onDone) {
+  function present(element, duration, fade, onDone, from, to) {
     clearPresentation();
+    element.dataset.from = from || 'board';
+    element.dataset.to = to || 'board';
     const modal = element.tagName === 'DIALOG';
     let timer, started = 0, remaining = duration;
     function remove() {
@@ -6255,7 +6267,7 @@ button.exp-chair:disabled { opacity:.7; }
     }
   }
 
-  function showInvocation({ actor, name, description, artUrl, seat, device, onDone }) {
+  function showInvocation({ actor, name, description, artUrl, seat, device, onDone, from, to }) {
     const stage = document.createElement('dialog');
     stage.className = 'invocation-stage';
     stage.dataset.seat = String(seat);
@@ -6276,7 +6288,7 @@ button.exp-chair:disabled { opacity:.7; }
     actorLine.append(document.createTextNode(actor));
     stage.querySelector('#invocation-name').textContent = name;
     stage.querySelector('#invocation-effect').textContent = description;
-    present(stage, Math.min(3800, 2400 + description.length * 30), 180, onDone);
+    present(stage, Math.min(3800, 2400 + description.length * 30), 180, onDone, from, to);
   }
 
   // Each beat finishes before the next surface is painted. Pause on app switches
@@ -6433,6 +6445,14 @@ button.exp-chair:disabled { opacity:.7; }
     setTimeout(() => chip.remove(), 1180);
   }
 
+  function revealCard(face) {
+    if (reduced()) return;
+    face.animate([
+      {transform:'perspective(700px) rotateY(88deg) scale(.94)'},
+      {transform:'perspective(700px) rotateY(0deg) scale(1)'},
+    ],{id:'card-flip-reveal',duration:440,easing:'cubic-bezier(.22,1,.36,1)'});
+  }
+
   /**
    * Advance the printed shield one space at a time, with a sound on each arrival.
    */
@@ -6491,7 +6511,7 @@ button.exp-chair:disabled { opacity:.7; }
    * Rotating golden sunburst rays + framed monumental oil painting + embossed ribbon banner + giant reward icons!
    * Auto-closes cleanly or tap anywhere to skip immediately and invoke onDone().
    */
-  function showWonderCeremony({ playerName, wonderName, wonderEn, artUrl, rewardIconsHtml, seat = 0, onDone }) {
+  function showWonderCeremony({ playerName, wonderName, wonderEn, artUrl, rewardIconsHtml, seat = 0, onDone, from, to }) {
     if (reduced()) {
       if (onDone) onDone();
       return;
@@ -6514,13 +6534,13 @@ button.exp-chair:disabled { opacity:.7; }
     `;
 
     stage.querySelector('.ceremony-kicker').textContent = playerName + ' · 奇迹落成';
-    present(stage, 1850, 240, onDone);
+    present(stage, 1850, 240, onDone, from, to);
   }
 
   /**
    * Ceremonial Jade-and-Gold Progress Token Arrival Stage
    */
-  function showTokenCeremony({ playerName, tokenName, tokenSvg, formulaHtml, onDone }) {
+  function showTokenCeremony({ playerName, tokenName, tokenSvg, formulaHtml, onDone, from, to }) {
     if (reduced()) {
       if (onDone) onDone();
       return;
@@ -6539,7 +6559,7 @@ button.exp-chair:disabled { opacity:.7; }
     `;
 
     stage.querySelector('.ceremony-kicker').textContent = playerName + ' · 获得发展标记';
-    present(stage, 1450, 220, onDone);
+    present(stage, 1450, 220, onDone, from, to);
   }
 
   /**
@@ -6589,7 +6609,7 @@ button.exp-chair:disabled { opacity:.7; }
 
   root.DuelMotion = Object.freeze({
     showGameOpening, clearPresentation,
-    flyCard, flyDraftPicks,
+    flyCard, flyDraftPicks, revealCard,
     floatDelta,
     marchConflictPawn,
     showWonderCeremony, showInvocation,
@@ -6810,6 +6830,7 @@ button.exp-chair:disabled { opacity:.7; }
     return Boolean(show);
   }
   function backFromFolio(layer) {
+    if (layer.querySelector('.dlg-panel')?.inert) return false;
     const control=layer.querySelector('[data-step-back]') || layer.querySelector('.dlg-close') || layer.querySelector('[data-view-board]');
     control?.click();
     return Boolean(control);
@@ -6898,12 +6919,19 @@ button.exp-chair:disabled { opacity:.7; }
   }
 
 
+  let exitFade = null;
+  function stopFolioExit() {
+    exitFade?.cancel();
+    exitFade = null;
+  }
   function openFolio(layer, { title, subtitle = '', subtitleLang = 'en', closeLabel = '关闭', wide = false, book = false, closable = true, bodyHtml, footHtml = '', footStartHtml = '', onClose }) {
+    stopFolioExit();
     if (stopPaging) { stopPaging(); stopPaging = null; }
-    if (!layer.firstElementChild) focusBeforeFolio = document.activeElement;
-    layer.innerHTML = `
-      <div class="dlg-shade"></div>
-      <div class="dlg-frame">
+    if (!layer.firstElementChild) {
+      focusBeforeFolio = document.activeElement;
+      layer.innerHTML = '<div class="dlg-shade"></div><div class="dlg-frame"></div>';
+    }
+    layer.querySelector('.dlg-frame').innerHTML = `
         <div class="dlg-panel ${wide ? 'is-wide' : ''} ${book ? 'is-book' : ''}" role="dialog" aria-modal="true" aria-labelledby="folio-title" tabindex="-1">
           <div class="dlg-header">
             <h2 id="folio-title">${esc(title)}</h2>${subtitle ? `<span class="folio-subtitle" lang="${esc(subtitleLang)}">${esc(subtitle)}</span>` : ''}
@@ -6911,7 +6939,6 @@ button.exp-chair:disabled { opacity:.7; }
           <div class="dlg-body">${bodyHtml}</div>
           ${closable || footHtml.trim() || footStartHtml.trim() ? `<div class="dlg-foot">${footStartHtml}${closable ? `<button type="button" class="dlg-close" data-close-dlg>${esc(closeLabel)}</button>` : ''}${footHtml}</div>` : ''}
         </div>
-      </div>
     `;
     const panel = layer.querySelector('[role="dialog"]');
     const goBack = () => backFromFolio(layer);
@@ -6958,10 +6985,21 @@ button.exp-chair:disabled { opacity:.7; }
   }
 
   function closeFolio(layer) {
+    stopFolioExit();
     if (stopPaging) { stopPaging(); stopPaging = null; }
     layer.innerHTML = '';
     if (focusBeforeFolio?.isConnected) focusBeforeFolio.focus({ preventScroll: true });
     focusBeforeFolio = null;
+  }
+
+  function dismissChoice(layer) {
+    if (root.matchMedia('(prefers-reduced-motion: reduce)').matches) { closeFolio(layer); return; }
+    const panel = layer.querySelector('.dlg-panel');
+    panel.inert = true;
+    panel.dataset.dismissing = '';
+    const fade = layer.animate([{opacity:1},{opacity:0}],{duration:170,easing:'ease-out',fill:'forwards'});
+    exitFade = fade;
+    fade.onfinish = () => { if (exitFade === fade) closeFolio(layer); };
   }
 
   function showCardInfo(layer, state, seat, card, renderCardHtml, onBack, boardSlot = null, context = '') {
@@ -7420,8 +7458,8 @@ button.exp-chair:disabled { opacity:.7; }
         layer.querySelector('[data-foundation]').focus({preventScroll:true});
       });
     });
-    layer.querySelector('#btn-draft-wonder')?.addEventListener('click',()=>{closeFolio(layer);onDraftPick();});
-    layer.querySelector('#btn-build-this-wonder')?.addEventListener('click',()=>{closeFolio(layer);onBuild();});
+    layer.querySelector('#btn-draft-wonder')?.addEventListener('click',onDraftPick);
+    layer.querySelector('#btn-build-this-wonder')?.addEventListener('click',onBuild);
   }
 
   function openChoiceFolio(layer, options, onInspectBoard, items, anchor) {
@@ -7475,7 +7513,6 @@ button.exp-chair:disabled { opacity:.7; }
     }, onInspectBoard);
     layer.querySelectorAll('[data-starter]').forEach(btn => {
       btn.addEventListener('click', () => {
-        closeFolio(layer);
         onPick(Number(btn.dataset.starter));
       });
     });
@@ -7504,7 +7541,6 @@ button.exp-chair:disabled { opacity:.7; }
         layer.querySelectorAll('[data-pick-token]')[index]?.focus({preventScroll:true});
       }));
       btn.addEventListener('click', () => {
-        closeFolio(layer);
         onPick(btn.dataset.pickToken);
       });
     });
@@ -7527,7 +7563,6 @@ button.exp-chair:disabled { opacity:.7; }
         layer.querySelectorAll('[data-pick-card]')[index]?.focus({preventScroll:true});
       },null,note));
       btn.addEventListener('click', () => {
-        closeFolio(layer);
         onPick(btn.dataset.pickCard);
       });
     });
@@ -7554,7 +7589,7 @@ button.exp-chair:disabled { opacity:.7; }
     cardEffectSummary,
     renderCostPills, printedCardCost, showPrivateChoice,
     tokenFormulaHtml,
-    openFolio, closeFolio, fitFolioPages, bindInspection, inspectItem, backFromFolio,
+    openFolio, closeFolio, dismissChoice, fitFolioPages, bindInspection, inspectItem, backFromFolio,
     showCardInfo,
     showScoreBreakdown,
     showRules,
@@ -9517,7 +9552,7 @@ SOFTWARE.
       layer.querySelectorAll('.exp-choices,.exp-chambers,.exp-gods,.pyramid-canvas').forEach(el=>el.dataset.folioSpace='');
     }
     function bind(moves) {
-      layer.querySelectorAll('[data-exp-act]').forEach(el=>el.onclick=()=>{F.closeFolio(layer);commit(moves[Number(el.dataset.expAct)]);});
+      layer.querySelectorAll('[data-exp-act]').forEach(el=>el.onclick=()=>commit(moves[Number(el.dataset.expAct)]));
     }
     const art=id=>root.DuelArt.cards['god_'+id]||root.DuelArt.cards['plot_'+id]||'';
     function inspectPaintings(restore) {
@@ -9572,7 +9607,6 @@ SOFTWARE.
         if (['senate','conspire','move','place','remove'].includes(t.kind)) return senateDecision(s, title, actions);
         if (t.kind === 'draw') return drawConspiracy(s, t, actions);
         if (t.kind === 'swap') return exchange(s, actions);
-        if (['zeus','rear','discard','discardOptional'].includes(t.kind)) return targetTableau(s,t.kind,actions);
         const values=opts.map(([v])=>v);
         const onPick=value=>commit({type:'exp_choice',value});
         if (['hades','isis','nisaba','baal','blue','yellow','removed'].includes(t.kind)) {
@@ -9701,26 +9735,6 @@ SOFTWARE.
       });
     }
 
-    function targetTableau(s, kind, actions) {
-      const indices = new Map(actions.map((a,i)=>[a.value,i]));
-      const title = {zeus:'宙斯 · 弃置任意一张牌',rear:'地产舞弊 · 免费建造最深一排的建筑',
-        discard:'局势突变 · 弃置一张可拿的牌',discardOptional:'局势突变 · 可再弃置一张牌'}[kind];
-      const skip = indices.get('skip');
-      const foot = skip===undefined ? '' : '<button type="button" class="dlg-btn" data-exp-act="'+skip+'">跳过</button>';
-      openDecision(s,title,renderTableau(s,{view:'target',targets:indices}),actions,{foot});
-      layer.querySelectorAll('button[data-target-slot]:enabled').forEach(el=>{
-        const node=s.pyramid[Number(el.dataset.targetSlot)];
-        const restore=()=>{
-          targetTableau(s,kind,actions);layer.querySelector('[data-target-slot="'+node.slot+'"]')?.focus({preventScroll:true});
-        };
-        if (node.faceUp) F.bindInspection(el,()=>F.showCardInfo(layer,s,null,D.CARD_BY_ID[node.cardId],renderFace,restore,null,
-          kind==='rear'?'本次免费建造':'选中后移入弃牌堆'));
-        else F.bindInspection(el,()=>{
-          const back=el.querySelector('.dcard-back').dataset.back;
-          inspectBack(back,node.mark,restore);
-        });
-      });
-    }
     function inspectBack(back,mark,restore) {
       const backName={senator:'议员',temple:'大神庙',guild:'公会',age1:'第一时代',age2:'第二时代',age3:'第三时代'}[back];
       const marker=typeof mark==='number'?'祭品 · 可抵 '+mark+' 金':mark?X.myths[mark]+'神话标记':'';
@@ -9754,7 +9768,7 @@ SOFTWARE.
       steps.forEach(el=>el.onclick=()=>select(position+Number(el.dataset.guardStep)));
       input.oninput=()=>select(input.value);
       layer.querySelector('[data-place-guard]').onclick=()=>{
-        F.closeFolio(layer);commit(actions.find(a=>Number(a.value)===position));
+        commit(actions.find(a=>Number(a.value)===position));
       };
       select(position);
     }
@@ -9901,7 +9915,7 @@ SOFTWARE.
         layer.querySelector('.exp-settlement').innerHTML = (quote.offering?unit('祭品抵扣 '+Math.min(quote.offering,quote.price)+' 金')+' · ':'')+receipt;
         const action = moves.find(a=>a.type==='invoke' && a.position===position && a.mask===mask);
         confirm.disabled = !action;
-        confirm.onclick = action ? () => { F.closeFolio(layer); commit(action); } : null;
+        confirm.onclick = action ? () => commit(action) : null;
       }
       layer.querySelectorAll('[data-offering]').forEach(el => el.onclick = () => {
         const bit = 1 << Number(el.dataset.offering);
@@ -10008,6 +10022,16 @@ SOFTWARE.
   const UNDO_KEY = 'seven_wonders_duel_undo_v1';
   const UNDO_LIMIT = 40;
   const effectPhases = new Set(['expansion','choose_token','great_library','mausoleum','destroy_card']);
+  const tableauPrompts = {
+    zeus:['宙斯','点选任意一张牌弃置'],
+    rear:['地产舞弊','点选最深一排的建筑免费建造'],
+    discard:['局势突变','点选一张可拿的牌弃置'],
+    discardOptional:['局势突变','可再弃一张可拿的牌'],
+  };
+  function tableauTask(board) {
+    const task=board.phase==='expansion' && board.ext?.queue[0];
+    return task && tableauPrompts[task.kind] && !(board.mode==='ai' && board.turn===board.aiSeat) ? task : null;
+  }
 
   const DEFAULT_PREFS = {
     expansions:'base',
@@ -10039,7 +10063,6 @@ SOFTWARE.
   let finalViewAnimation = null;
   let settingsActive = false;
   let inspectedChoice = null;
-  let justRevealedSlots = new Set();
 
   const $ = id => document.getElementById(id);
   const coverEl = $('game-cover');
@@ -10053,6 +10076,7 @@ SOFTWARE.
   const dialogLayer = $('dialog-layer');
   const toastLayer = $('toast-layer');
   const printedMarkup=new WeakMap();
+  const printedFaces=new WeakMap();
   const progressSlots=$('progress-slots');
   progressSlots.addEventListener('click',e=>{
     const btn=e.target.closest('[data-ptoken]');
@@ -10155,7 +10179,6 @@ SOFTWARE.
     prefs = loadPrefs();
     selectedSlot = null;
     pickingWonder = false;
-    justRevealedSlots.clear();
     Dialogs.closeFolio(dialogLayer);
     if (surfaceEl.hidden || !state) showCover();
     else showSurface();
@@ -10175,7 +10198,7 @@ SOFTWARE.
     document.body.setAttribute('aria-busy','true');
     let entered = false;
     const enter = () => { entered = true; return apply(); };
-    Promise.resolve().then(() => locks ? locks.request(SAVE_KEY, enter) : enter())
+    return Promise.resolve().then(() => locks ? locks.request(SAVE_KEY, enter) : enter())
       .catch(error => {
         if (!entered) return apply(); // Some file origins cannot acquire Web Locks.
         console.error('Game update failed', error);
@@ -10423,6 +10446,7 @@ SOFTWARE.
 
     stageEl.querySelectorAll('.pcard[data-slot]').forEach(el => {
       const slot = Number(el.dataset.slot);
+      printedMarkup.delete(el);
       el.classList.toggle('is-selected', slot === selectedSlot);
       if (el.hasAttribute('aria-pressed')) el.setAttribute('aria-pressed', String(slot === selectedSlot));
       el.classList.toggle('will-uncover', willUncover.has(slot));
@@ -10574,7 +10598,6 @@ SOFTWARE.
     undoStack = [];
     selectedSlot = null;
     pickingWonder = false;
-    justRevealedSlots = new Set();
     persistGame();
     sfx('paper');
     showSurface(true);
@@ -10583,9 +10606,15 @@ SOFTWARE.
   // ---- Action Execution with Physical Flight, Stepped 3D Pawn March & Delta Feedback ----
 
   function commitAction(action) {
-    editCurrentGame(() => applyTableAction(action));
+    const panel = dialogLayer.querySelector('.dlg-panel');
+    if (editPending || panel?.inert) return;
+    if (panel) panel.inert = true;
+    const update = editCurrentGame(() => applyTableAction(action,panel));
+    if (panel) Promise.resolve(update).finally(()=>{
+      if (panel.isConnected && !panel.hasAttribute('data-dismissing')) panel.inert=false;
+    });
   }
-  async function applyTableAction(action) {
+  async function applyTableAction(action, submittedPanel) {
     if (!state || state.phase === 'over' || ceremonyState === state) return;
     if (isAiTurn() && (heldBoardPointer!==null || document.hidden || surfaceEl.hidden || dialogLayer.firstElementChild || settingsActive)) return;
     Music?.unlock();
@@ -10595,14 +10624,16 @@ SOFTWARE.
     const prevMil = prevState.military;
 
     let flightSource = null;
-    if (action.slot !== undefined) {
-      const slotBtn = stageEl.querySelector(`button[data-slot="${action.slot}"]`);
+    const effectTarget = action.type==='exp_choice' && action.value!=='skip' && tableauTask(prevState);
+    const sourceSlot = effectTarget ? Number(action.value) : action.slot;
+    if (sourceSlot !== undefined) {
+      const slotBtn = stageEl.querySelector(`button[data-slot="${sourceSlot}"]`);
       if (slotBtn) {
         flightSource = {
           rect: slotBtn.getBoundingClientRect(),
           cardHtml: action.type === 'build_wonder'
             ? renderCardBack(cardBackType(prevState.age, Data.CARD_BY_ID[prevState.pyramid[action.slot].cardId].color === 'purple',prevState.pyramid[action.slot].cardId))
-            : slotBtn.querySelector('.dcard').outerHTML,
+            : slotBtn.innerHTML,
         };
       }
     }
@@ -10631,11 +10662,6 @@ SOFTWARE.
     selectedSlot = null;
     pickingWonder = false;
 
-    justRevealedSlots = new Set();
-    for (const ev of events) {
-      if (ev.revealed && prevState.age===state.age) ev.revealed.forEach(s => justRevealedSlots.add(s));
-    }
-
     persistGame();
 
     const wonderEv = events.find(e => e.kind === 'wonder');
@@ -10658,10 +10684,6 @@ SOFTWARE.
     else if (buildEv) sfx('build');
     else if (!hasInvocation && !newAge) sfx('select');
 
-    if (justRevealedSlots.size > 0) {
-      setTimeout(() => sfx('flip'), 135);
-    }
-
     const draftPicks = [];
     if (action.type==='draft_wonder' && Motion && !root.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       for (const ev of events.filter(e=>e.kind==='draft'||e.kind==='draft_auto')) {
@@ -10672,15 +10694,15 @@ SOFTWARE.
       }
       if (chapter) printedMarkup.delete(stageEl);
     }
-    renderAll({deferSettlement:state.phase === 'over', deferCards:Boolean(chapter && Motion)});
+    renderAll({deferSettlement:state.phase === 'over', deferCards:Boolean(chapter && Motion), animateReveals:!newAge});
 
     // Launch physical card / wonder flight
     if (flightSource && Motion) {
       const actor = prevState.turn;
-      if (action.type === 'build_card') {
+      if (action.type === 'build_card' || effectTarget?.kind==='rear') {
         const dst = seatEls[actor].querySelector('[data-open-city]') || seatEls[actor];
         Motion.flyCard(flightSource.rect, dst.getBoundingClientRect(), flightSource.cardHtml, { duration: 420, spin: actor === 0 ? -8 : 8, endScale: 0.32 });
-      } else if (action.type === 'discard_card') {
+      } else if (action.type === 'discard_card' || effectTarget) {
         const dst = toolbarEl.querySelector('.table-more summary');
         if (dst) Motion.flyCard(flightSource.rect, dst.getBoundingClientRect(), flightSource.cardHtml, { duration: 380, spin: 14, endScale: 0.25 });
       } else if (action.type === 'build_wonder') {
@@ -10726,10 +10748,16 @@ SOFTWARE.
 
     // Ceremonial Unveiling Stages (Wonder Construction -> Progress Token -> Age Curtain -> Pending Modal / AI)
     const committedState = state;
+    const hasSubmission = () => Boolean(submittedPanel?.isConnected && dialogLayer.contains(submittedPanel));
+    const humanChoice = () => state.pending && !isAiTurn() && state.phase !== 'over' && !tableauTask(state);
     const continueTurn = () => {
       if (state !== committedState || surfaceEl.hidden) return;
       ceremonyState = null;
       if (state.phase === 'over') renderAll();
+      if (hasSubmission()) {
+        if (humanChoice()) showPendingChoice();
+        else Dialogs.dismissChoice(dialogLayer);
+      }
       maybeTriggerPendingModalOrAI();
     };
     const afterCeremony = () => {
@@ -10738,6 +10766,7 @@ SOFTWARE.
         if (newAge) sfx('age');
         if (Motion) {
           ceremonyState = state;
+          if (hasSubmission()) Dialogs.dismissChoice(dialogLayer);
           Motion.showChapter(stageEl,chapter,nextRound ? renderDraftStage : renderPyramidStage,continueTurn);
           return;
         }
@@ -10759,12 +10788,15 @@ SOFTWARE.
       }
       return !opponentEffect && (ev === wonderEv || (!wonderEv && ev === tokenEv));
     });
-    function showNext() {
+    function showNext(previous = 'board') {
       if (state !== committedState || surfaceEl.hidden) return;
       const ev = ceremonies.shift();
       if (!Motion || !ev) { afterCeremony(); return; }
       ceremonyState = state;
       const playerName = state.players[ev.seat].name;
+      const next = ceremonies[0]?.kind || (!chapter && humanChoice() ? 'folio' : 'board');
+      const transition = {from:hasSubmission()?'folio':previous, to:next, onDone:()=>showNext(ev.kind)};
+      if (hasSubmission() && !root.matchMedia('(prefers-reduced-motion: reduce)').matches) Dialogs.closeFolio(dialogLayer);
       if (ev.kind === 'invocation') {
         const X = root.DuelExpansionData;
         const [name, power] = X.gods[ev.godId];
@@ -10790,21 +10822,22 @@ SOFTWARE.
         }
         Motion.showInvocation({
           actor, name, description, artUrl:Art.cards['god_'+ev.godId], seat:ev.seat,
-          device:family ? Icons.mythologySymbol(family) : Icons.ui('shrine'), onDone:showNext,
+          device:family ? Icons.mythologySymbol(family) : Icons.ui('shrine'), ...transition,
         });
       } else if (ev.kind === 'wonder') {
         const wDef = Data.WONDER_BY_ID[ev.wonderId];
         Motion.showWonderCeremony({
           playerName, wonderName:wDef.name, wonderEn:wDef.en, artUrl:wonderArtUrl(wDef.id),
-          rewardIconsHtml:renderWonderEffectIcons(wDef), seat:ev.seat, onDone:showNext,
+          rewardIconsHtml:renderWonderEffectIcons(wDef), seat:ev.seat, ...transition,
         });
       } else {
         const tDef = Data.TOKEN_BY_ID[ev.tokenId];
         Motion.showTokenCeremony({playerName, tokenName:tDef.name, tokenSvg:Icons.token(tDef.id),
-          formulaHtml:Dialogs.tokenFormulaHtml(tDef.id), onDone:showNext});
+          formulaHtml:Dialogs.tokenFormulaHtml(tDef.id), ...transition});
       }
     }
     if (draftPicks.length) {
+      if (hasSubmission()) Dialogs.closeFolio(dialogLayer);
       for (const pick of draftPicks) pick.destination=seatEls[pick.seat].querySelector(`[data-wonder-id="${pick.id}"]`);
       ceremonyState=state;
       Motion.flyDraftPicks(draftPicks,$('playfield'),showNext);
@@ -10835,7 +10868,6 @@ SOFTWARE.
     selectedSlot = null;
     inspectedChoice = null;
     pickingWonder = false;
-    justRevealedSlots = new Set();
     persistGame();
     Dialogs.closeFolio(dialogLayer);
     sfx('cancel');
@@ -10893,6 +10925,13 @@ SOFTWARE.
   }
 
   function showPendingChoice(anchor = 0) {
+    if (tableauTask(state)) {
+      if (document.activeElement===document.body || document.activeElement===$('playfield')) {
+        const control=stageEl.querySelector('[data-target-slot]') || dockEl.querySelector('[data-skip-target]');
+        control?.focus({preventScroll:true});
+      }
+      return;
+    }
     if(state.phase==='expansion') return expansionUI.pending(state,anchor);
     if (state.phase === 'choose_starter') {
       Dialogs.showChooseStarter(dialogLayer, state, starterSeat => {
@@ -11133,13 +11172,16 @@ SOFTWARE.
       current.replaceWith(next);return next;
     }
     if(current.nodeType!==1) {current.nodeValue=next.nodeValue;return current;}
+    syncAttributes(current,next);
+    syncBoardChildren(current,next);
+    return current;
+  }
+  function syncAttributes(current,next) {
     for(const name of current.getAttributeNames()) if(!next.hasAttribute(name)) current.removeAttribute(name);
     for(const name of next.getAttributeNames()) {
       const value=next.getAttribute(name);
       if(current.getAttribute(name)!==value) current.setAttribute(name,value);
     }
-    syncBoardChildren(current,next);
-    return current;
   }
   function syncBoardChildren(parent,source) {
     const key=parent.classList?.contains('pyramid-canvas')?'slot':parent.classList?.contains('wonder-hand')?'wonderId':null;
@@ -11445,36 +11487,34 @@ SOFTWARE.
     });
   }
 
-  function renderTableauHtml(board, {view='table', targets, selected, revealed}={}) {
+  function tableauParts(board, {view='table', selected}={}) {
     const layout = (board.ext?.chambers?Data.agoraLayouts:Data.PYRAMIDS)[board.age];
     const maxX = Math.max(...layout.slots.map(s => s.x));
     const seat = board.mode==='ai'?1-board.aiSeat:board.turn;
-    const quoting=board.phase==='play' || (view==='table' && board.mode==='ai' && board.turn===board.aiSeat && effectPhases.has(board.phase));
+    const quoting=board.phase==='play' || (view==='table' && effectPhases.has(board.phase));
     const ownedChains = quoting ? Engine.getBuildingLinks(board, seat) : null;
     const myScience = Engine.getScienceCounts(board.players[seat]);
     const myUniqueSci = Object.keys(myScience).length;
-    const slotAttr = {table:'data-slot',preview:'data-preview-slot',target:'data-target-slot'}[view];
-    const cardsHtml = board.pyramid.map(node => {
-      if (node.taken) return '';
+    const task=view==='table' && tableauTask(board);
+    const targets=task && new Set(Engine.expansionChoices(board,task).map(([v])=>v));
+    const slotAttr = view==='table'?'data-slot':'data-preview-slot';
+    const cards = board.pyramid.filter(node=>!node.taken).map(node => {
       const style = `--x:${node.x};--row:${node.row};--odd-row:${node.row % 2};`;
-      const position = view==='table' ? '' : `第 ${node.row+1} 排，第 ${node.slot+1} 位，`;
+      const target=targets && targets.has(String(node.slot));
+      const position = view==='table' && !target ? '' : `第 ${node.row+1} 排，第 ${node.slot+1} 位，`;
       let attrs = `${slotAttr}="${node.slot}" style="${style}"`;
-      if (targets) {
-        const index=targets.get(String(node.slot));
-        attrs+=index===undefined?' disabled':' data-exp-act="'+index+'"';
-      } else if (view==='preview') attrs+=' aria-haspopup="dialog"';
+      if (target) attrs+=` data-target-slot="${node.slot}" aria-describedby="tableau-instruction"`;
+      if (view==='preview') attrs+=' aria-haspopup="dialog"';
       if (!node.faceUp) {
         const isGuild = Data.CARD_BY_ID[node.cardId].color === 'purple';
         const back = cardBackType(board.age, isGuild, node.cardId);
         const label = { guild:'公会', temple:'大神庙', senator:'议员' }[back] || '时代';
         const mark = typeof node.mark === 'number' ? '祭品 '+node.mark : root.DuelExpansionData.myths[node.mark];
-        const tag = mark || view!=='table' ? 'button' : 'div';
-        return `
-          <${tag} ${tag==='button'?'type="button"':''} ${view==='table' && mark?'aria-haspopup="dialog"':''} class="pcard is-covered is-facedown" ${attrs} aria-label="${position}${label}暗牌${mark?' · '+mark:''}">
-            ${renderCardBack(back)}
-            ${Icons.tableauMark(node.mark)}
-          </${tag}>
-        `;
+        return {slot:node.slot,
+          button:`<button type="button" ${view==='table' && !target ? (mark?'aria-haspopup="dialog"':'disabled') : ''} class="pcard is-covered is-facedown" ${attrs} aria-label="${position}${label}暗牌${mark?' · '+mark:''}">`,
+          printKey:`back/${back}/${node.mark??''}`,
+          print:()=>renderCardBack(back)+Icons.tableauMark(node.mark),
+        };
       }
       const card = Data.CARD_BY_ID[node.cardId];
       const avail = Engine.isSlotAvailable(board, node.slot);
@@ -11483,7 +11523,6 @@ SOFTWARE.
       if (view === 'table' && avail && board.phase === 'play' && !isAiTurn() && inspectedChoice === null) {
         attrs += ' aria-pressed="'+isSel+'"';
       }
-      const revealedNow = revealed?.has(node.slot);
       const pairs = quoting && myScience[card.science] === 1;
       const pendingPair = pairs && (!avail || !pay.affordable);
       const scienceVictory = quoting && pay?.affordable && card.science && !myScience[card.science] && myUniqueSci === 5;
@@ -11509,21 +11548,22 @@ SOFTWARE.
         avail ? 'is-available' : 'is-covered',
         pairs || scienceVictory || militaryWin || freeBuild ? 'has-polish' : '',
         isSel ? 'is-selected' : '',
-        revealedNow ? 'just-revealed' : '',
       ].filter(Boolean).join(' ');
 
-      return `
-        <button type="button" class="${cls}" ${attrs} aria-keyshortcuts="I" aria-description="长按查看详情" aria-label="${position}${Dialogs.esc(card.name)}${quote}${militaryWin?' · 军事即胜':scienceVictory?' · 科技即胜':pendingPair?' · 待配':''}">
-          ${renderCardFaceHtml(card, ownedChains, priceTag, pendingPair)}
-        </button>
-      `;
-    }).join('');
+      const link=card.chainIn||card.myth;
+      const details=target?'':quote+(militaryWin?' · 军事即胜':scienceVictory?' · 科技即胜':pendingPair?' · 待配':'');
+      return {slot:node.slot,
+        button:`<button type="button" class="${cls}" ${attrs} aria-keyshortcuts="I" aria-description="长按查看详情" aria-label="${position}${Dialogs.esc(card.name)}${details}">`,
+        printKey:[card.id,link && ownedChains?.has(link),pendingPair,priceTag].join('/'),
+        print:()=>renderCardFaceHtml(card,ownedChains,priceTag,pendingPair),
+      };
+    });
+    return {cards,frame:`<div class="pyramid-canvas" data-age="${board.age}" ${task?'data-target-kind="'+task.kind+'"':''} style="--max-x:${maxX};--rows:${layout.rowCount};">`};
+  }
 
-    return `
-      <div class="pyramid-canvas" data-age="${board.age}" style="--max-x:${maxX};--rows:${layout.rowCount};">
-        ${cardsHtml}
-      </div>
-    `;
+  function renderTableauHtml(board,options) {
+    const {cards,frame}=tableauParts(board,options);
+    return frame+cards.map(card=>card.button+card.print().trim()+'</button>').join('')+'</div>';
   }
 
   function setFinalBoardView(showBoard) {
@@ -11551,15 +11591,58 @@ SOFTWARE.
     });
   }
 
-  function renderPyramidStage() {
-    updateBoardMarkup(stageEl,renderTableauHtml(state,{selected:selectedSlot,revealed:justRevealedSlots}));
-    justRevealedSlots = new Set();
+  function renderPyramidStage(animateReveals=false) {
+    const {cards,frame}=tableauParts(state,{selected:selectedSlot});
+    const template=document.createElement('template');
+    let canvas=stageEl.firstElementChild;
+    if (!canvas?.matches('.pyramid-canvas') || canvas.dataset.age!==String(state.age)) {
+      template.innerHTML=frame+'</div>';
+      canvas=template.content.firstElementChild;
+      stageEl.replaceChildren(canvas);
+      printedMarkup.delete(stageEl);
+    } else if (printedMarkup.get(canvas)!==frame) {
+      template.innerHTML=frame+'</div>';
+      syncAttributes(canvas,template.content.firstElementChild);
+    }
+    printedMarkup.set(canvas,frame);
+    const old=new Map([...canvas.children].map(el=>[Number(el.dataset.slot),el]));
+    let next=null;
+    let flipped=false;
+    for (let i=cards.length-1;i>=0;i--) {
+      const card=cards[i];
+      let el=old.get(card.slot);
+      if (!el || printedMarkup.get(el)!==card.button) {
+        template.innerHTML=card.button+'</button>';
+        if (el) syncAttributes(el,template.content.firstElementChild);
+        else el=template.content.firstElementChild;
+        printedMarkup.set(el,card.button);
+      }
+      if (printedFaces.get(el)!==card.printKey) {
+        const wasBack=animateReveals && el.firstElementChild?.matches('.dcard-back');
+        updateBoardMarkup(el,card.print(),false);
+        printedFaces.set(el,card.printKey);
+        if (wasBack && el.firstElementChild?.matches('.dcard')) {
+          Motion?.revealCard(el.firstElementChild);
+          flipped=true;
+        }
+      }
+      if (!old.has(card.slot)) canvas.insertBefore(el,next);
+      old.delete(card.slot);
+      next=el;
+    }
+    for (const el of old.values()) el.remove();
+    if (flipped) setTimeout(()=>sfx('flip'),135);
   }
   stageEl.addEventListener('click',e=>{
         const btn=e.target.closest('button.pcard[data-slot]');
         if(!btn) return;
         e.stopPropagation();
         const slot = Number(btn.dataset.slot);
+        if (tableauTask(state)) {
+          if (btn.hasAttribute('data-target-slot')) commitAction({type:'exp_choice',value:String(slot)});
+          else inspectCardButton(btn);
+          return;
+        }
         if (state.phase === 'over' || inspectedChoice !== null || !Engine.isSlotAvailable(state, slot)) {
           inspectCardButton(btn);
           return;
@@ -11617,6 +11700,15 @@ SOFTWARE.
       return;
     }
 
+    const target=tableauTask(state);
+    if (target) {
+      const [title,hint]=tableauPrompts[target.kind];
+      const canSkip=Engine.expansionChoices(state,target).some(([value])=>value==='skip');
+      dockEl.innerHTML=`<div class="tableau-prompt" id="tableau-instruction" role="status"><b>${title}</b><span>${hint}</span></div>${canSkip?'<button type="button" class="act-btn ghost" data-skip-target>跳过</button>':''}`;
+      const skip=dockEl.querySelector('[data-skip-target]');
+      if (skip) skip.onclick=()=>commitAction({type:'exp_choice',value:'skip'});
+      return;
+    }
     if (selectedSlot === null) {
       const lastEntry = state.log.at(-1)?.text.replace(/。$/, '') || '';
       const opening = state.phase==='play' && state.pyramid.every(n=>!n.taken) && lastEntry.includes('时代开启，由');
@@ -11681,7 +11773,7 @@ SOFTWARE.
     });
   }
 
-  function renderAll({deferSettlement = false, deferCards = false} = {}) {
+  function renderAll({deferSettlement = false, deferCards = false, animateReveals = false} = {}) {
     if (!state) return;
     const settled = state.phase === 'over' && !deferSettlement && finalBoardState !== state;
     surfaceEl.toggleAttribute('data-settled', settled);
@@ -11697,7 +11789,7 @@ SOFTWARE.
     if (settled) renderFinalRecord();
     else if (!deferCards) {
       if (state.phase === 'draft' || !state.age) renderDraftStage();
-      else renderPyramidStage();
+      else renderPyramidStage(animateReveals);
     }
     renderActionDock();
   }
@@ -11735,10 +11827,15 @@ SOFTWARE.
       const node = state?.pyramid[slot];
       if (!node || node.taken) return;
       if (!node.faceUp) {
-        if (node.mark) expansionUI.inspectBack(button.querySelector('.dcard-back').dataset.back,node.mark);
+        if (node.mark || button.hasAttribute('data-target-slot')) expansionUI.inspectBack(button.querySelector('.dcard-back').dataset.back,node.mark);
         return;
       }
       sfx('select');
+      if (button.hasAttribute('data-target-slot')) {
+        const context=tableauTask(state)?.kind==='rear'?'本次免费建造':'选中后移入弃牌堆';
+        Dialogs.showCardInfo(dialogLayer,state,null,Data.CARD_BY_ID[node.cardId],renderCardFaceHtml,null,null,context);
+        return;
+      }
       Dialogs.showCardInfo(dialogLayer, state, state.mode==='ai'?1-state.aiSeat:state.turn, Data.CARD_BY_ID[node.cardId], renderCardFaceHtml, null, slot);
     } else {
       // Wonders and archive cards already open their preview on a short tap.
