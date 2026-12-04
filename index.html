@@ -1259,16 +1259,17 @@ button.res-row-prod { width: 100%; height: 100%; }
   100% { opacity: 0; transform: translateY(-8px) scale(.97); }
 }
 
-#opening-curtain {
+#opening-curtain, .age-curtain {
   position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none;
-  margin: 0; padding: 0; border: 0; overflow: hidden; color: var(--ink);
-  background: var(--folio-paper); background-blend-mode: var(--folio-blend);
-  animation: opening-dissolve 1.45s ease-in-out both;
+  margin: 0; padding: 0; border: 0; outline:0; overflow: hidden; color: var(--ink);
 }
-#opening-curtain::backdrop { background: transparent; }
-#opening-curtain button {
+#opening-curtain {
+  background: var(--folio-paper); background-blend-mode: var(--folio-blend);
+}
+#opening-curtain::backdrop, .age-curtain, .age-curtain::backdrop { background: transparent; }
+#opening-curtain button, .age-curtain button {
   display: grid; place-items: center; width: 100%; height: 100%; padding: 1rem;
-  border: 0; background: transparent; outline-offset: -5px;
+  border: 0; outline:0; background: transparent; -webkit-tap-highlight-color:transparent;
 }
 .opening-print {
   display: grid; justify-items: center; align-content: center; text-align: center;
@@ -1280,15 +1281,8 @@ button.res-row-prod { width: 100%; height: 100%; }
   background: var(--folio-harbor) center bottom / contain no-repeat; mix-blend-mode: multiply;
 }
 .opening-print strong { color: var(--indigo-deep); font: 750 clamp(24px,2.3rem,40px)/1.25 var(--serif); letter-spacing: .15em; text-indent: .15em; }
-.opening-starter { display: grid; place-items: center; gap: .45rem; color: var(--ink-body); font: 600 max(13px,1.02rem)/1.4 var(--serif); }
-.opening-starter::before {
-  content: ""; width: 6.8rem; height: max(3px,.22rem); background: var(--indigo);
-  -webkit-mask: var(--mask-sweep) center / 100% 100% no-repeat; mask: var(--mask-sweep) center / 100% 100% no-repeat;
-  animation: opening-ink .55s ease-out both;
-}
-@keyframes opening-ink { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+.opening-starter { margin-top:.24em; color:var(--ink-body); font:600 max(13px,1.02rem)/1.4 var(--serif); }
 @keyframes opening-impression { from { opacity: .16; transform: translateY(5px); } to { opacity: 1; transform: none; } }
-@keyframes opening-dissolve { 0%, 73% { opacity: 1; } 100% { opacity: 0; } }
 
 #motion-layer {
   position: fixed; inset: 0; z-index: 98; pointer-events: none; overflow: hidden;
@@ -1314,28 +1308,13 @@ button.res-row-prod { width: 100%; height: 100%; }
   100% { opacity: 0; transform: translate(-50%, -46px) scale(.95); }
 }
 
-.age-curtain {
-  position: fixed; inset: 0; z-index: 99; pointer-events: auto;
-  display: grid; place-items: center;
-  background: #322e27b5;
-  backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px);
-  animation: curtain-in .26s ease-out both;
+.chapter-caption {
+  position:absolute; inset:0; display:grid; place-items:center; padding:0 .25em;
+  pointer-events:none; opacity:0; text-align:center; color:var(--indigo-deep);
+  font:750 clamp(23px,min(6.8vw,9vh),48px)/1.3 var(--serif); letter-spacing:.075em;
+  text-shadow:0 1px 5px #f8efdae6;
+  background:radial-gradient(ellipse 62% 21% at center,#f6ebd7ab,transparent);
 }
-.age-curtain.is-leaving { animation: curtain-out .25s ease-in forwards; }
-.age-curtain-card {
-  padding: 1.4rem 2.6rem; text-align: center; border-radius: .15rem;
-  border: 0; background: #433c30;
-  -webkit-mask: var(--mask-folio) center / 100% 100% no-repeat;
-  mask: var(--mask-folio) center / 100% 100% no-repeat;
-  color: #f8e7be;
-}
-.age-curtain-title { margin: .35rem 0 .22rem; font: 700 2rem/1.15 var(--serif); letter-spacing: .16em; color: #fff4d2; }
-.age-curtain-starter {
-  margin-top: .7rem; display: inline-block; padding: .18rem .8rem; border-radius: 0;
-  background: transparent; border: 0;
-  font: 700 .78rem/1.2 var(--serif); color: #ffe7a6;
-}
-@keyframes curtain-in  { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: scale(1); } }
 @keyframes curtain-out { from { opacity: 1; } to { opacity: 0; } }
 
 /* ============================================================================
@@ -6294,37 +6273,76 @@ button.exp-chair:disabled { opacity:.7; }
     present(stage, Math.min(3800, 2400 + description.length * 30), 180, onDone);
   }
 
-  function showGameOpening(starterName, onDone) {
+  // Each beat finishes before the next surface is painted. Pause on app switches
+  // and accelerate the remaining beats on a tap without jumping between opacities.
+  function playInterlude(sheet, sequence, cleanup, onDone) {
     clearPresentation();
-    if (reduced()) { onDone(); return; }
+    let animation, faster = false, holding = false;
+    function syncPlayback() {
+      if (!animation) return;
+      animation.playbackRate = faster ? (holding ? 30 : 3) : 1;
+      if (document.hidden) animation.pause(); else animation.play();
+    }
+    function skip() { faster = true; syncPlayback(); }
+    async function fade(el, from, to, duration) {
+      holding = from === to;
+      animation = el.animate([{opacity:from},{opacity:to}], {duration,easing:'ease-in-out',fill:'both'});
+      syncPlayback();
+      await animation.finished;
+      el.style.opacity = String(to);
+      animation.cancel();
+      animation = null;
+    }
+    function remove() {
+      cancelPresentation = null;
+      document.removeEventListener('visibilitychange', syncPlayback);
+      animation?.cancel();
+      if (sheet.open) sheet.close();
+      sheet.remove();
+      cleanup?.();
+    }
+    cancelPresentation = remove;
+    document.addEventListener('visibilitychange', syncPlayback);
+    sheet.onclick = skip;
+    sheet.oncancel = e => { e.preventDefault(); skip(); };
+    sheet.onkeydown = e => {
+      if (sheet.classList.contains('age-curtain') && (e.ctrlKey || e.metaKey) && e.key.toLowerCase()==='z') return;
+      e.stopPropagation();
+    };
+    document.body.appendChild(sheet);
+    sheet.showModal();
+    function finish(error) {
+      if (cancelPresentation !== remove) return;
+      remove();
+      if (error) console.error('Chapter transition interrupted', error);
+      onDone();
+    }
+    sequence(fade).then(()=>finish(),finish);
+  }
+
+  function showGameOpening(starterName, enterTable, onDone) {
+    if (reduced()) { enterTable(); onDone(); return; }
     const sheet = document.createElement('dialog');
     sheet.id = 'opening-curtain';
     sheet.setAttribute('aria-labelledby', 'opening-title');
     sheet.innerHTML = `<button type="button" aria-label="跳过开局动画"><span class="opening-print">
-      <strong id="opening-title">奇迹轮抽</strong><span class="opening-starter"></span>
+      <strong id="opening-title">对决开始</strong><span class="opening-starter"></span>
     </span></button>`;
     sheet.querySelector('.opening-starter').textContent = starterName + ' 先手';
-    document.body.appendChild(sheet);
-    sheet.showModal();
-    const timer = setTimeout(finish, 1450);
-    function remove() {
-      clearTimeout(timer);
-      if (sheet.open) sheet.close();
-      sheet.remove();
-      cancelPresentation = null;
-    }
-    function finish() {
-      if (!sheet.open) return;
-      remove();
+    let entered = false;
+    playInterlude(sheet, async fade=>{
+      await fade(sheet,0,1,340);
+      enterTable();
+      entered = true;
+      await fade(sheet,1,1,980);
+      await fade(sheet,1,0,460);
+    }, null, ()=>{
+      if (!entered) enterTable();
       onDone();
-    }
-    cancelPresentation = remove;
-    sheet.querySelector('button').onclick = finish;
-    sheet.onkeydown = event => event.stopPropagation();
-    sheet.oncancel = event => { event.preventDefault(); finish(); };
+    });
   }
 
-  function flyCard(fromRect, toRect, cardHtml, { duration = 440, spin = 0, endScale = 0.35 } = {}) {
+  function flyCard(fromRect, toRect, cardHtml, { duration = 440, spin = 0, endScale = 0.35, delay = 0, landingAngle = null } = {}) {
     if (!fromRect || !toRect || reduced()) return;
     const layer = getLayer();
     const ghost = document.createElement('div');
@@ -6341,17 +6359,58 @@ button.exp-chair:disabled { opacity:.7; }
     const arcLift = -Math.min(58, Math.max(20, Math.hypot(dx, dy) * 0.13));
 
     const anim = ghost.animate([
-      { transform: 'translate3d(0, 0, 0) scale(1.04) rotate(0deg)', opacity: 1 },
-      { transform: `translate3d(${dx * 0.45}px, ${dy * 0.45 + arcLift}px, 0) scale(0.92) rotate(${spin * 0.5}deg)`, opacity: 0.98, offset: 0.45 },
-      { transform: `translate3d(${dx}px, ${dy}px, 0) scale(${endScale}) rotate(${spin}deg)`, opacity: 0.14 },
+      { transform: `translate3d(0,0,0) scale(${landingAngle===null?1.04:1}) rotate(0deg)`, opacity: 1 },
+      { transform: `translate3d(${dx * 0.45}px, ${dy * 0.45 + arcLift}px, 0) scale(0.92) rotate(${spin * 0.5 + (landingAngle||0)*.45}deg)`, opacity: 0.98, offset: 0.45 },
+      { transform: `translate3d(${dx}px, ${dy}px, 0) scale(${endScale}) rotate(${landingAngle ?? spin}deg)`, opacity: 0.14 },
     ], {
-      duration,
+      duration, delay,
       easing: 'cubic-bezier(.22, .82, .32, 1)',
-      fill: 'forwards',
+      fill: 'both',
     });
 
-    anim.onfinish = () => ghost.remove();
-    setTimeout(() => ghost.remove(), duration + 120);
+    anim.onfinish = anim.oncancel = () => ghost.remove();
+    return anim;
+  }
+
+  function flyDraftPicks(moves, field, onDone) {
+    if (reduced() || !moves.length) { onDone(); return; }
+    clearPresentation();
+    field.inert = true;
+    const animations = [];
+    for (const [i,move] of moves.entries()) {
+      const {rect,cardHtml,destination,seat} = move;
+      const target = destination.querySelector('.wonder-face').getBoundingClientRect();
+      const flipped = seat===1 && field.closest('[data-face-to-face="true"]') && matchMedia('(orientation:portrait)').matches;
+      const duration=500, delay=i*190;
+      animations.push(flyCard(rect,target,cardHtml,{
+        duration,delay,spin:seat===0?-5:5,endScale:target.width/rect.width,landingAngle:flipped?180:0,
+      }));
+      animations.push(destination.animate([{opacity:0},{opacity:1}],{duration:120,delay:delay+duration-120,fill:'backwards'}));
+    }
+    function visibility() {
+      for (const anim of animations) {
+        if (anim.playState==='finished') continue;
+        if (document.hidden) anim.pause(); else anim.play();
+      }
+    }
+    function remove() {
+      cancelPresentation=null;
+      document.removeEventListener('visibilitychange',visibility);
+      for (const anim of animations) {
+        const el=anim.effect.target;
+        if (el.classList.contains('flight-ghost')) el.remove();
+        anim.cancel();
+      }
+      field.inert=false;
+    }
+    cancelPresentation=remove;
+    document.addEventListener('visibilitychange',visibility);
+    visibility();
+    Promise.all(animations.map(anim=>anim.finished)).then(()=>{
+      if (cancelPresentation!==remove) return;
+      remove();
+      onDone();
+    },()=>{}); // Undo, a new game or a newer save cancels the old flights.
   }
 
   function floatDelta(anchorEl, text, tone = 'gold') {
@@ -6491,32 +6550,46 @@ button.exp-chair:disabled { opacity:.7; }
     setTimeout(() => el.remove(), 1750);
   }
 
-  /**
-   * Monumental Classical Age Transition Curtain
-   */
-  function showAgeCurtain(age, starterName, onDone) {
-    if (reduced()) { onDone?.(); return; }
-    const el = document.createElement('div');
-    el.className = 'age-curtain';
-    el.innerHTML = `
-      <div class="age-curtain-card">
-        <div class="age-curtain-title">第${['', '一', '二', '三'][age]}时代</div>
-        <div class="age-curtain-starter"></div>
-      </div>
-    `;
-    el.querySelector('.age-curtain-starter').textContent = `${starterName} 先手`;
-    present(el, 1500, 260, onDone);
+  function showChapter(stage, title, deal, onDone) {
+    if (reduced()) { deal(); onDone(); return; }
+    const caption = document.createElement('div');
+    caption.className = 'chapter-caption';
+    caption.textContent = title;
+    stage.after(caption);
+    const sheet = document.createElement('dialog');
+    sheet.className = 'age-curtain';
+    sheet.setAttribute('aria-label',title);
+    sheet.innerHTML = '<button type="button" aria-label="跳过转场"></button>';
+    let dealt = false;
+    playInterlude(sheet, async fade=>{
+      if (stage.querySelector('.draft-card,.pcard')) await fade(stage,1,0,300);
+      stage.style.opacity = '0';
+      await fade(caption,0,1,380);
+      deal();
+      dealt = true;
+      const art = [...stage.querySelectorAll('img')].map(img=>img.decode().catch(()=>{}));
+      await Promise.all([fade(caption,1,1,760), ...art]);
+      if (!sheet.open) return;
+      await fade(caption,1,0,340);
+      await fade(stage,0,1,440);
+    }, ()=>{
+      caption.remove();
+      stage.style.removeProperty('opacity');
+    }, ()=>{
+      if (!dealt) deal();
+      onDone();
+    });
   }
 
   root.DuelMotion = Object.freeze({
     showGameOpening, clearPresentation,
-    flyCard,
+    flyCard, flyDraftPicks,
     floatDelta,
     marchConflictPawn,
     showWonderCeremony, showInvocation,
     showTokenCeremony,
     showLootBanner,
-    showAgeCurtain,
+    showChapter,
   });
 })(typeof globalThis !== 'undefined' ? globalThis : window);
 </script>
@@ -10408,19 +10481,31 @@ SOFTWARE.
   function showSurface(opening = false) {
     settingsActive = false;
     inspectedChoice = null;
-    coverEl.hidden = true;
-    coverEl.setAttribute('inert', '');
-    surfaceEl.hidden = false;
-    surfaceEl.inert = opening;
-    applyPrefsToDom();
-    renderAll();
+    function enterTable() {
+      coverEl.hidden = true;
+      coverEl.setAttribute('inert', '');
+      surfaceEl.hidden = false;
+      surfaceEl.inert = false;
+      if (opening) {
+        stageEl.replaceChildren();
+        printedMarkup.delete(stageEl);
+      }
+      applyPrefsToDom();
+      renderAll({deferCards:opening});
+    }
     if (opening) {
-      Motion.showGameOpening(state.players[state.startSeat].name, () => {
-        surfaceEl.inert = false;
-        $('playfield').focus({preventScroll: true});
-        maybeTriggerPendingModalOrAI();
+      ceremonyState = state;
+      Motion.showGameOpening(state.players[state.startSeat].name, enterTable, () => {
+        Motion.showChapter(stageEl,'奇迹轮抽 第一轮',renderDraftStage,()=>{
+          ceremonyState = null;
+          $('playfield').focus({preventScroll: true});
+          maybeTriggerPendingModalOrAI();
+        });
       });
-    } else maybeTriggerPendingModalOrAI();
+    } else {
+      enterTable();
+      maybeTriggerPendingModalOrAI();
+    }
   }
 
   // Observe the folio container only. Paging and switching between nested sheets
@@ -10514,15 +10599,6 @@ SOFTWARE.
             : slotBtn.querySelector('.dcard').outerHTML,
         };
       }
-    } else if (action.type === 'draft_wonder') {
-      const draftBtn = stageEl.querySelector(`button[data-draft-idx="${action.offerIndex}"]`);
-      if (draftBtn) {
-        flightSource = {
-          rect: draftBtn.getBoundingClientRect(),
-          cardHtml: draftBtn.querySelector('.draft-face').outerHTML,
-          isDraft: true,
-        };
-      }
     }
 
     const result = Engine.applyAction(prevState, action);
@@ -10559,7 +10635,9 @@ SOFTWARE.
     const wonderEv = events.find(e => e.kind === 'wonder');
     const tokenEv = events.find(e => e.kind === 'token');
     const hasInvocation = events.some(e => e.kind === 'invocation');
-    const ageStart = events.find(e => e.kind === 'age_start');
+    const newAge = state.age > prevState.age;
+    const nextRound = !state.age && state.draftRound !== prevState.draftRound;
+    const chapter = newAge ? ['','第一时代','第二时代','第三时代'][state.age] : nextRound ? '奇迹轮抽 第二轮' : '';
     const buildEv = events.find(e => e.kind === 'build');
     const loot = events.filter(e => e.kind === 'loot');
 
@@ -10572,22 +10650,28 @@ SOFTWARE.
     else if (events.some(e => e.kind === 'discard')) sfx('discard');
     else if (buildEv?.pay?.freeByChain) sfx('build_chain');
     else if (buildEv) sfx('build');
-    else if (ageStart) sfx('age');
-    else if (!hasInvocation) sfx('select');
+    else if (!hasInvocation && !newAge) sfx('select');
 
     if (justRevealedSlots.size > 0) {
       setTimeout(() => sfx('flip'), 135);
     }
 
-    renderAll({deferSettlement:state.phase === 'over'});
+    const draftPicks = [];
+    if (action.type==='draft_wonder' && Motion && !root.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      for (const ev of events.filter(e=>e.kind==='draft'||e.kind==='draft_auto')) {
+        const face = stageEl.querySelector(`[data-printed-wonder="${ev.wonderId}"]`);
+        if (!face) continue;
+        draftPicks.push({seat:ev.seat,id:ev.wonderId,rect:face.getBoundingClientRect(),cardHtml:face.outerHTML});
+        if (chapter) face.closest('.draft-card-wrap').classList.add('is-taken');
+      }
+      if (chapter) printedMarkup.delete(stageEl);
+    }
+    renderAll({deferSettlement:state.phase === 'over', deferCards:Boolean(chapter && Motion)});
 
     // Launch physical card / wonder flight
     if (flightSource && Motion) {
       const actor = prevState.turn;
-      if (flightSource.isDraft) {
-        const dst = seatEls[actor].querySelector(`[data-wonder-idx="${prevState.players[actor].wonders.length}"]`) || seatEls[actor];
-        Motion.flyCard(flightSource.rect, dst.getBoundingClientRect(), flightSource.cardHtml, { duration: 420, spin: actor === 0 ? -5 : 5, endScale: 0.42 });
-      } else if (action.type === 'build_card') {
+      if (action.type === 'build_card') {
         const dst = seatEls[actor].querySelector('[data-open-city]') || seatEls[actor];
         Motion.flyCard(flightSource.rect, dst.getBoundingClientRect(), flightSource.cardHtml, { duration: 420, spin: actor === 0 ? -8 : 8, endScale: 0.32 });
       } else if (action.type === 'discard_card') {
@@ -10644,11 +10728,11 @@ SOFTWARE.
     };
     const afterCeremony = () => {
       if (state !== committedState || surfaceEl.hidden) return;
-      if (ageStart) {
-        if (wonderEv || tokenEv || hasInvocation) sfx('age');
+      if (chapter) {
+        if (newAge) sfx('age');
         if (Motion) {
           ceremonyState = state;
-          Motion.showAgeCurtain(ageStart.age, state.players[ageStart.starter].name, continueTurn);
+          Motion.showChapter(stageEl,chapter,nextRound ? renderDraftStage : renderPyramidStage,continueTurn);
           return;
         }
       } else if (state.phase === 'play' && state.turn === state.lastActor && wonderEv) {
@@ -10714,7 +10798,11 @@ SOFTWARE.
           formulaHtml:Dialogs.tokenFormulaHtml(tDef.id), onDone:showNext});
       }
     }
-    showNext();
+    if (draftPicks.length) {
+      for (const pick of draftPicks) pick.destination=seatEls[pick.seat].querySelector(`[data-wonder-id="${pick.id}"]`);
+      ceremonyState=state;
+      Motion.flyDraftPicks(draftPicks,$('playfield'),showNext);
+    } else showNext();
   }
 
   function undoLastMove() {
@@ -11587,7 +11675,7 @@ SOFTWARE.
     });
   }
 
-  function renderAll({deferSettlement = false} = {}) {
+  function renderAll({deferSettlement = false, deferCards = false} = {}) {
     if (!state) return;
     const settled = state.phase === 'over' && !deferSettlement && finalBoardState !== state;
     surfaceEl.toggleAttribute('data-settled', settled);
@@ -11601,8 +11689,10 @@ SOFTWARE.
     renderSeat(1);
     renderStatusRibbon();
     if (settled) renderFinalRecord();
-    else if (state.phase === 'draft' || !state.age) renderDraftStage();
-    else renderPyramidStage();
+    else if (!deferCards) {
+      if (state.phase === 'draft' || !state.age) renderDraftStage();
+      else renderPyramidStage();
+    }
     renderActionDock();
   }
 
