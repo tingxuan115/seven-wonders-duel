@@ -206,7 +206,7 @@ svg { display: inline-block; vertical-align: middle; flex: none; }
   transition: opacity .16s var(--lift-ease), transform .18s var(--lift-ease);
 }
 .tool-btn:hover { color: var(--ink); }
-.tool-btn:is(:hover,:active)::before { opacity: 1; }
+.tool-btn:is(:hover,:active,:focus-visible)::before { opacity: 1; }
 .tool-btn:disabled { opacity: .34; }
 .tool-btn svg { display: block; width: 58%; height: 58%; }
 .tool-badge {
@@ -397,7 +397,9 @@ svg { display: inline-block; vertical-align: middle; flex: none; }
 
     transition: opacity .14s ease, transform .14s ease;
   }
-  [data-tip]:hover::after { opacity: 1; transform: translateX(-50%) translateY(0); }
+  [data-tip]:is(:hover,:focus-visible)::after { opacity: 1; transform: translateX(-50%) translateY(0); }
+  #toolbar [data-tool="settings"]::after { left: auto; right: 0; transform: translateY(-2px); }
+  #toolbar [data-tool="settings"]:is(:hover,:focus-visible)::after { transform: translateY(0); }
 }
 
 /* Player seats */
@@ -801,6 +803,8 @@ button.res-row-prod { width: 100%; height: 100%; }
   .final-record .score-table tr {
     display:grid; grid-template-columns:46% repeat(2,minmax(0,1fr)); align-items:center;
   }
+  .final-record .score-table thead tr { align-items:end; border-bottom:1px solid #bba477; }
+  .final-record .score-table thead th { border-bottom:0; }
   .final-record .score-table :is(th,td):first-child { width:auto; }
   .final-tally .score-table { font-size:clamp(11px,min(3.3cqw,3.6cqh),15px); }
   .final-tally .score-table :is(td,th) { padding-block:1px; line-height:1.14; }
@@ -1171,10 +1175,11 @@ button.res-row-prod { width: 100%; height: 100%; }
   align-self: center; min-width: 8em; min-height: min(100%, max(30px, 2.6rem));
   padding: .25rem .9rem; font: 700 max(11px, .98rem)/1.15 var(--serif);
 }
-.act-btn.primary::before { inset-block: 11% 9%; }
+.act-btn.primary::before, .dock-actions .act-btn::before { inset-block: 11% 9%; }
 .act-btn.discard { --act-bg: #e5c483; --act-bg-hi: #eed7aa; --act-fg: #523813; --act-mask: var(--mask-folio); }
 .act-btn.wonder  { --act-bg: #e5bbaa; --act-bg-hi: #edd2c2; --act-fg: #682f26; --act-mask: var(--mask-folio); }
 #dock-wonder { --act-bg: #80442b; --act-bg-hi: #673720; --act-fg: var(--ivory); --reward-ink: currentColor; }
+#dock-plot { --act-bg: #51484b; --act-bg-hi: #383237; --act-fg: #fff3da; --act-mask: var(--mask-folio); }
 .act-btn.ghost   {
   --act-bg: rgba(145, 126, 92, 0.34); --act-bg-hi: rgba(145, 126, 92, 0.48);
   --act-fg: var(--ink-body); --act-mask: var(--mask-wash);
@@ -1526,7 +1531,7 @@ button.res-row-prod { width: 100%; height: 100%; }
   position: relative; isolation: isolate;
   display: flex; align-items: center; gap: .65rem; min-height: 32px; width: 100%;
   padding: .3rem .85rem; border: 0; background: transparent; color: var(--ink);
-  font: 700 .96rem var(--serif);
+  font: 700 max(12px,.96rem) var(--serif);
 }
 .tool-list button::before {
   content: ""; position: absolute; inset: 0 -2px; z-index: -1;
@@ -1535,8 +1540,9 @@ button.res-row-prod { width: 100%; height: 100%; }
   mask: var(--mask-wash) center / 100% 100% no-repeat;
   opacity: 0; transition: opacity .15s;
 }
-.tool-list button:hover::before { opacity: .24; }
-.tool-list svg { width: 1.28rem; height: 1.28rem; }
+.tool-list button:is(:hover,:focus-visible)::before { opacity: .24; }
+.tool-list svg { flex: none; width: max(14px,1.28rem); height: max(14px,1.28rem); }
+.tool-list b { margin-inline-start: auto; font-variant-numeric: tabular-nums; }
 .board-summary-cost { display: none; }
 .wonder-pick-hint { display: flex; align-items: center; gap: .5em; font-weight: 700; }
 .wonder-pick-hint svg { width: 1.4em; height: 1.4em; }
@@ -2756,14 +2762,7 @@ button.exp-chair:disabled { opacity:.7; }
   .dock-idle-bar, .dock-hint { width: 100%; justify-content: center; }
   .dock-card-summary { width: 100%; margin-right: 0; padding: .05rem .18rem .05rem .08rem; }
   .dock-swatch { height: 1.3rem; }
-  .dock-actions { width: 100%; display: grid; grid-template-columns: 1.35fr 1fr .95fr auto; gap: .24rem; }
-  #surface[data-with-expansions] #action-dock {
-    --action-height: 28px;
-    /* Reserve both summary lines, their padding and the button row before a card is selected. */
-    --dock-h: calc(var(--action-height) + 2.55rem);
-  }
-  #action-dock .dock-actions:has(#dock-plot) { grid-template-columns: 1.1fr 1fr 1fr 1.15fr .65fr; }
-  #surface[data-with-expansions] .dock-actions .act-btn { min-height: var(--action-height); padding-inline: .15rem; font-size: max(10px,.82rem); }
+  .dock-actions { width: 100%; display: flex; justify-content: center; gap: .24rem; }
   .act-btn { min-height: 1.96rem; padding: .18rem .3rem; font-size: .74rem; }
 }
 
@@ -2858,9 +2857,44 @@ button.exp-chair:disabled { opacity:.7; }
     font-size: .62rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 14rem;
   }
   .dock-actions { flex-wrap: nowrap; gap: .24rem; }
-  #surface[data-with-expansions] #action-dock { --dock-h: max(30px,2.34rem); }
-  #surface[data-with-expansions] #action-dock .act-btn { min-height: 26px; font-size: max(10px,.85rem); }
   .act-btn { min-height: 1.78rem; padding: .16rem .48rem; font-size: .7rem; white-space: nowrap; }
+}
+
+/* Keep the action row in place when the selected card or the number of legal choices changes. */
+@media (orientation:portrait) and (max-width:560px),
+       (orientation:portrait) and (max-aspect-ratio:3/5),
+       (orientation:landscape) and (max-width:600px),
+       (orientation:landscape) and (min-aspect-ratio:17/10) and (max-height:440px) {
+  #action-dock {
+    --action-height: clamp(28px, 3rem, 36px);
+    --dock-h: calc(var(--action-height) + max(18px, 1.7rem) + 4px);
+  }
+  #action-dock:has(.dock-actions) {
+    display: grid; grid-template-columns: minmax(0,1fr) auto;
+    grid-template-rows: minmax(0,1fr) var(--action-height);
+    align-items: center; gap: 1px .4rem; padding: 1px .35rem 2px;
+  }
+  .dock-card-summary { width: auto; min-width: 0; margin: 0; padding: 0; }
+  .dock-card-text { display: flex; align-items: baseline; gap: .45em; min-width: 0; }
+  .dock-card-text b { flex: none; font-size: max(11px, .98rem); }
+  .dock-card-text small { font-size: max(10px, .86rem); max-width: none; }
+  .board-summary-cost { display: flex; align-items: center; justify-content: flex-end; gap: .2rem; }
+  .board-summary-cost .draft-pill { padding: 0; font-size: max(10px, .86rem); }
+  .board-summary-cost svg { width: 1em; height: 1em; }
+  #action-dock .dock-actions {
+    display: grid; grid-column: 1 / -1; grid-template-columns: repeat(3, minmax(max-content, 1fr)) auto;
+    gap: .3rem; width: 100%; align-items: stretch;
+  }
+  #action-dock .dock-actions:has(#dock-plot) { grid-template-columns: repeat(4, minmax(max-content, 1fr)) auto; }
+  #action-dock .dock-actions .act-btn { min-height: var(--action-height); padding-inline: .2rem; font-size: max(10px,.9rem); }
+  #action-dock #dock-cancel { min-width: 3em; }
+}
+
+@media (orientation:landscape) and (min-aspect-ratio:17/10) and (max-height:440px) {
+  @container tabletop (max-width:620px) {
+    #playfield { grid-template-areas: "crown crown crown" "seat0 arena seat1" "dock dock dock"; }
+    #action-dock:has(.dock-actions) { width: min(100%, max(280px, 62%)); justify-self: center; }
+  }
 }
 </style>
   <style>/* ==========================================================================
@@ -2922,15 +2956,11 @@ button.exp-chair:disabled { opacity:.7; }
 .settings-book .toggle-row { padding: .32rem 0; min-height: max(24px, 2.2rem); }
 .settings-book .toggle-row small { font-size: max(10px,.72rem); }
 
-/* ==========================================================================
-   Unified Modern-Flat Landscape Layout (min-height: 441px)
-   Covers Huawei Pura X Max (646×457 / 1024×724), Near-Square (974×831),
-   Tablets, and Standard 16:9 / Ultrawide Desktops (1280×720 / 1920×1080).
-   ========================================================================== */
+/* Foldable and desktop layouts share one column grid for the track, tableau and dock. */
 @media (orientation: landscape) and (min-height: 441px),
-       (orientation: landscape) and (min-width: 580px) and (min-height: 350px) and (max-aspect-ratio: 17/10) {
+       (orientation: landscape) and (aspect-ratio < 17/10) {
   #playfield {
-    --seat-column: minmax(0, 18.6fr);
+    --seat-column: minmax(min(22%, 108px), 18.6fr);
     --arena-column: minmax(0, 62.8fr);
     grid-template-columns: var(--seat-column) var(--arena-column) var(--seat-column);
     grid-template-areas:
@@ -5694,6 +5724,8 @@ button.exp-chair:disabled { opacity:.7; }
     '<path d="m17.9 23.4 6.2-4.8m-3.2 2.5 3.6 4.6m-16.6-7.1 6.2 4.8m-3.1-2.3-3.5 4.6" fill="none" stroke="#edc779" stroke-width="2.2" stroke-linecap="round"/>';
 
   const UI_SVGS = {
+    tableau: tool(stroke('M11.5 12V2.8h9V12M7 19v-8h8v8m2 0v-8h8v8',1.8) +
+      silhouette('M2 18h8v11H2zm10 0h8v11h-8zm10 0h8v11h-8z')),
     check: SVG('<path d="m3 8 3.2 3.5L13.5 4" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>','0 0 16 16','uicon check-mark'),
     shrine: effect(silhouette('M2.3 11.8 16 3.2l13.7 8.6v2H2.3zM9.5 10h13L16 6zM5.2 16h3.5v8.7H5.2zm9.1 0h3.4v8.7h-3.4zm9 0h3.5v8.7h-3.5zM4.1 26h23.8v1.7H4.1zM2 29h28v1.6H2z')),
     intrigue: effect(
@@ -10300,6 +10332,7 @@ SOFTWARE.
     stageEl.querySelectorAll('.pcard[data-slot]').forEach(el => {
       const slot = Number(el.dataset.slot);
       el.classList.toggle('is-selected', slot === selectedSlot);
+      if (el.hasAttribute('aria-pressed')) el.setAttribute('aria-pressed', String(slot === selectedSlot));
       el.classList.toggle('will-uncover', willUncover.has(slot));
     });
 
@@ -10819,8 +10852,8 @@ SOFTWARE.
       <details class="table-more">
         <summary class="tool-btn" aria-label="更多棋桌工具">${Icons.ui('more')}</summary>
         <div class="tool-list">
-          ${canReview?'<button type="button" data-tool="final-board">查看牌阵</button>':''}
-          ${state.ext?'<button type="button" data-tool="expansions">扩展棋盘</button>':''}
+          ${canReview?'<button type="button" data-tool="final-board">'+Icons.ui('tableau')+' 查看牌阵</button>':''}
+          ${state.ext?'<button type="button" data-tool="expansions">'+Icons.ui('shrine')+' 扩展棋盘</button>':''}
           <button type="button" data-tool="discard">${Icons.ui('discard')} 弃牌堆 <b>${state.discard.length}</b></button>
           <button type="button" data-tool="log">${Icons.ui('log')} 编年史</button>
           <button type="button" data-tool="rules">${Icons.ui('rules')} 规则手册</button>
@@ -10830,7 +10863,12 @@ SOFTWARE.
     `;
     toolbarEl.querySelector('[data-tool=final-board]')?.addEventListener('click',()=>setFinalBoardView(true));
     toolbarEl.querySelector('[data-tool=expansions]')?.addEventListener('click',()=>expansionUI.board(state));
-    toolbarEl.querySelector('.tool-list').onclick = () => { toolbarEl.querySelector('.table-more').open = false; };
+    const menu = toolbarEl.querySelector('.table-more');
+    menu.querySelector('.tool-list').addEventListener('click', event => {
+      if (!event.target.closest('button')) return;
+      menu.querySelector('summary').focus({preventScroll:true});
+      menu.open = false;
+    }, true);
     toolbarEl.querySelector('[data-tool="undo"]')?.addEventListener('click', undoLastMove);
     toolbarEl.querySelector('[data-tool="discard"]')?.addEventListener('click', () => {
       sfx('paper');
@@ -11335,6 +11373,9 @@ SOFTWARE.
       const avail = Engine.isSlotAvailable(board, node.slot);
       const pay = avail ? Engine.evaluateCost(board, seat, card, 'card') : null;
       const isSel = selected === node.slot;
+      if (view === 'table' && avail && board.phase === 'play' && !isAiTurn() && inspectedChoice === null) {
+        attrs += ' aria-pressed="'+isSel+'"';
+      }
       const revealedNow = revealed?.has(node.slot);
       const pairs = quoting && myScience[card.science] === 1;
       const pendingPair = pairs && (!avail || !pay.affordable);
@@ -11491,11 +11532,7 @@ SOFTWARE.
         <span class="wonder-pick-hint">${Icons.ui('wonder')} 点选己方奇迹<span>以「${Dialogs.esc(card.name)}」奠基</span></span>
         <button type="button" class="act-btn ghost" id="dock-back-card">返回</button>
       `;
-      dockEl.querySelector('#dock-back-card')?.addEventListener('click', () => {
-        pickingWonder = false;
-        sfx('cancel');
-        syncSelectionUI();
-      });
+      dockEl.querySelector('#dock-back-card').onclick = backOnBoard;
       return;
     }
 
@@ -11503,7 +11540,7 @@ SOFTWARE.
       ? `${card.myth ? Icons.mythologySymbol(card.myth) : Icons.chain(card.chainIn)} 连锁免费`
       : (pay.affordable
           ? `${card.district === undefined ? '建造' : '招募'} ${Icons.ui('coin')}${pay.totalCoins}`
-          : `${Icons.ui('coin')}${pay.totalCoins}（缺${pay.shortfall}）`);
+          : `${Icons.ui('coin')}${pay.totalCoins} <span>缺${pay.shortfall}</span>`);
 
     dockEl.innerHTML = `
       <div class="dock-card-summary">
@@ -11530,17 +11567,13 @@ SOFTWARE.
     dockEl.querySelector('#dock-discard')?.addEventListener('click', () => {
       commitAction({ type: 'discard_card', slot: selectedSlot });
     });
-    dockEl.querySelector('#dock-wonder')?.addEventListener('click', () => {
+    dockEl.querySelector('#dock-wonder')?.addEventListener('click', event => {
       pickingWonder = true;
       sfx('select');
       syncSelectionUI();
+      if (event.detail === 0) seatEls[seat].querySelector('.wonder-mini.is-buildable')?.focus({preventScroll:true});
     });
-    dockEl.querySelector('#dock-cancel')?.addEventListener('click', () => {
-      selectedSlot = null;
-      pickingWonder = false;
-      sfx('cancel');
-      syncSelectionUI();
-    });
+    dockEl.querySelector('#dock-cancel').onclick = backOnBoard;
   }
 
   function renderAll({deferSettlement = false} = {}) {
@@ -11713,10 +11746,14 @@ SOFTWARE.
     if (inspectedChoice !== null) {
       dockEl.querySelector('[data-resume-choice]')?.click();
     } else if (selectedSlot !== null) {
-      if (pickingWonder) pickingWonder = false;
-      else selectedSlot = null;
+      const slot = selectedSlot;
+      const fromWonders = pickingWonder;
+      if (!fromWonders) selectedSlot = null;
+      pickingWonder = false;
       sfx('cancel');
       syncSelectionUI();
+      const origin = fromWonders ? dockEl.querySelector('#dock-wonder') : stageEl.querySelector('[data-slot="'+slot+'"]');
+      origin?.focus({preventScroll:true});
     }
   }
 
@@ -11734,7 +11771,10 @@ SOFTWARE.
         sfx('cancel');
       } else if (!surfaceEl.hidden) {
         const menu = toolbarEl.querySelector('details[open]');
-        if (menu) menu.open = false;
+        if (menu) {
+          menu.open = false;
+          menu.querySelector('summary').focus({preventScroll:true});
+        }
         else if (state && finalBoardState === state) setFinalBoardView(false);
         else backOnBoard();
       }
