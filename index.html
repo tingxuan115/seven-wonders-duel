@@ -11585,7 +11585,6 @@ SOFTWARE.
       const scienceVictory = quoting && pay?.affordable && card.science && !myScience[card.science] && myUniqueSci === 5;
       const militaryWin = quoting && pay?.affordable && card.shields &&
         Engine.militaryAdvance(board,seat,Engine.cardShields(board.players[seat],card)).position===(seat===0?9:-9);
-      const freeBuild = quoting && pay?.totalCoins === 0;
       const quote=avail && quoting ? (pay.freeByChain?' · 连锁免费':' · '+pay.totalCoins+' 金'+(pay.shortfall?'，尚缺 '+pay.shortfall+' 金':'')) : '';
 
       let priceTag = '';
@@ -11603,7 +11602,7 @@ SOFTWARE.
       const cls = [
         'pcard',
         avail ? 'is-available' : 'is-covered',
-        pairs || scienceVictory || militaryWin || freeBuild ? 'has-polish' : '',
+        pairs || scienceVictory || militaryWin ? 'has-polish' : '',
         isSel ? 'is-selected' : '',
       ].filter(Boolean).join(' ');
 
