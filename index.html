@@ -87,7 +87,7 @@
 
 * { box-sizing: border-box; }
 html, body {
-  width: 100%; height: 100%; margin: 0; overflow: hidden; overflow: clip;
+  width: 100%; height: 100%; height: 100dvh; margin: 0; overflow: hidden; overflow: clip;
   color: var(--ink); font-family: var(--serif);
   -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
   font-variant-numeric: lining-nums tabular-nums;
@@ -95,11 +95,11 @@ html, body {
   user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
   text-size-adjust:100%; -webkit-text-size-adjust:100%;
 }
-/* Paint one continuous scene on the document canvas, including exposed safe areas.
-   Only the controls follow the viewport as the browser toolbars change size. */
-html { height: 100lvh; background-color: var(--paper); }
-body { position: relative; }
-#game-cover, #surface, .dlg-frame { height: 100%; height: 100dvh; }
+/* The root paints the full canvas. Keep the game and its sheets in the same
+   visible viewport so browser chrome cannot leave a scroll range above the table. */
+html { background-color: var(--paper); }
+body { position: fixed; inset: 0; }
+#game-cover, #surface, .dlg-frame { height: 100%; }
 img { -webkit-user-drag: none; user-drag: none; -webkit-touch-callout: none; pointer-events: none; }
 input[type="text"] { user-select: text; -webkit-user-select: text; -webkit-touch-callout: default; }
 button, input { font: inherit; color: inherit; }
@@ -111,7 +111,7 @@ svg { display: inline-block; vertical-align: middle; flex: none; }
 
 /* ---- Aegean Gouache Sunlit Cotton-Paper Tabletop Surface ---- */
 #surface {
-  position: relative; isolation: isolate; overflow: hidden;
+  position: relative; isolation: isolate; overflow: hidden; overflow: clip;
   container: tabletop / size;
   padding: var(--edge-top) var(--edge-right) var(--edge-bottom) var(--edge-left);
 }
@@ -1621,10 +1621,13 @@ button.res-row-prod { width: 100%; height: 100%; }
 </style>
   <style>/* Aegean Gouache & Fresco — Hand-Torn Deckle Paper Folios & Painterly Controls */
 #dialog-layer {
-  position: absolute; inset: 0; z-index: 105; overflow: hidden; pointer-events: none;
+  position: absolute; inset: 0; z-index: 105; overflow: hidden; overflow: clip; pointer-events: none;
   user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
 }
 #dialog-layer:empty { display: none; }
+@media (any-pointer:coarse) {
+  .seat-name-field { --name-input-min:16px; }
+}
 .dlg-shade {
   position: absolute; inset: 0; pointer-events: auto;
   background: var(--folio-shade);
@@ -2367,7 +2370,7 @@ button.exp-chair:disabled { opacity:.7; }
 #game-cover[hidden], #surface[hidden], #game-cover [hidden] { display: none; }
 #game-cover {
   --edge: clamp(8px, 1.3vmin, 16px);
-  position: relative; z-index: 80; isolation: isolate; overflow: hidden;
+  position: relative; z-index: 80; isolation: isolate; overflow: hidden; overflow: clip;
   color: var(--ink); font-family: var(--serif);
   user-select: none; -webkit-user-select: none;
 }
@@ -2467,7 +2470,7 @@ button.exp-chair:disabled { opacity:.7; }
 .new-game-options .mode-tabs { display: flex; padding: 0; }
 .new-game-options .mode-tabs button { flex: 1; min-height: max(36px,2.6rem); padding: .26rem .35rem; font-size: max(12px, 1.04rem); }
 .new-game-options .setup-seats { padding-block: .45rem; }
-.new-game-options .seat-name-field input { font-size: max(13px,1.05rem); }
+.new-game-options .seat-name-field input { font-size: max(var(--name-input-min,13px),1.05rem); }
 .new-game-notice { margin: .9rem 0 0; color: var(--ink-muted); font: 500 max(12px, .88rem)/1.4 var(--serif); }
 @media (orientation:portrait) and (max-width:560px) {
   .dlg-panel:has(.new-game-options) { width:min(100%,38rem); }
@@ -2965,7 +2968,7 @@ button.exp-chair:disabled { opacity:.7; }
 .settings-book .book-section-title { margin-bottom: .38rem; font-size: max(12px,1rem); }
 .settings-book .field-group { gap: .28rem; }
 .settings-book .field-group label, .settings-book .brass-slider-wrap output { font-size: max(11px,.88rem); }
-.settings-book .field-group input[type="text"] { min-width: 0; font-size: max(11px,.94rem); padding: .34rem .5rem; }
+.settings-book .field-group input[type="text"] { min-width: 0; font-size: max(var(--name-input-min,11px),.94rem); padding: .34rem .5rem; }
 .settings-book .dial-pair { gap: .55rem; margin: .15rem 0 .45rem; }
 .settings-book .dial-switch { padding: .38rem .52rem; row-gap: .28rem; }
 .settings-book .brass-slider-wrap { margin: .1rem 0 .42rem; }
@@ -10541,6 +10544,33 @@ SOFTWARE.
   // Observe the folio container only. Paging and switching between nested sheets
   // leave it occupied; closing the last sheet resumes exactly one turn.
   new MutationObserver(maybeTriggerPendingModalOrAI).observe(dialogLayer, {childList:true});
+  // Mobile keyboards can shorten and pan the visual viewport without resizing
+  // the layout viewport. Fit the name editor there and keep its scrolling local.
+  function fitNameEditor() {
+    const frame=dialogLayer.querySelector('.dlg-frame');
+    if (!frame) return;
+    const input=frame.querySelector('.seat-name-field input:focus');
+    if (!input && !frame.style.height) return;
+    const view=root.visualViewport;
+    const available=dialogLayer.clientHeight;
+    if (Math.abs(view.scale-1)>.01 || view.height<=0 || view.height>=available-1 || !frame.querySelector('.seat-name-field')) {
+      frame.style.removeProperty('height');
+      frame.style.removeProperty('top');
+      return;
+    }
+    frame.style.top=Math.max(0,Math.min(view.offsetTop,available-view.height))+'px';
+    frame.style.height=view.height+'px';
+    if (input) {
+      const body=input.closest('.dlg-body'), bounds=body.getBoundingClientRect(), field=input.getBoundingClientRect();
+      if (field.bottom>bounds.bottom) body.scrollTop+=field.bottom-bounds.bottom;
+      else if (field.top<bounds.top) body.scrollTop-=bounds.top-field.top;
+    }
+  }
+  if (root.visualViewport) {
+    dialogLayer.addEventListener('focusin',fitNameEditor);
+    root.visualViewport.addEventListener('resize',fitNameEditor);
+    root.visualViewport.addEventListener('scroll',fitNameEditor);
+  }
   function resumeVisibleGame() {
     if (!document.hidden && syncSharedSave()) return;
     maybeTriggerPendingModalOrAI();
