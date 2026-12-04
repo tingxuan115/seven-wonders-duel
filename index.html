@@ -432,13 +432,6 @@ svg { display: inline-block; vertical-align: middle; flex: none; }
   grid-template-columns: minmax(0,1fr) repeat(2, minmax(max-content,1fr)); align-items: stretch;
   min-height: max(25px, 2.1rem); padding-block: .16rem;
 }
-.seat-head::before {
-  --corner: clamp(5px, .48rem, 8px);
-  content: ""; position: absolute; inset: 1px 0; z-index: -1; pointer-events: none;
-  background-color: color-mix(in srgb, var(--seat-main) 18%, rgb(250 245 233 / .78));
-  clip-path: polygon(var(--corner) 0, 100% 0, 100% calc(100% - var(--corner)),
-    calc(100% - var(--corner)) 100%, 0 100%, 0 var(--corner));
-}
 .seat-name-btn {
   min-width: 0; padding: 0; border: 0; background: none; text-align: center;
   color: var(--seat-dark); font: 750 var(--status-type)/1.15 var(--serif);
@@ -472,10 +465,12 @@ svg { display: inline-block; vertical-align: middle; flex: none; }
   --symbol-height: max(12px, 1.4rem);
   --resource-size: clamp(18px, 2.15rem, 34px);
   --ledger-step: calc(var(--symbol-height) + .52rem);
+  /* The right edges coincide. Each resource is centred over a pair of symbol slots. */
+  --symbol-pitch: min(calc(var(--symbol-height) + max(3px,.28rem)),
+    calc((100cqi - 2.2 * var(--label-size) - var(--count-room)) / var(--symbol-columns)));
+  --glyph-size: min(var(--symbol-height), calc(var(--symbol-pitch) - min(2px, .12 * var(--symbol-pitch))));
   display: grid;
-  /* The last column anchors resources, science, progress and chains. */
-  grid-template-columns: minmax(max-content, 1fr) repeat(var(--ledger-columns), minmax(0, var(--resource-size)));
-  column-gap: clamp(0px, calc(10cqi - 1.25rem), .79rem);
+  grid-template-columns: minmax(max-content, 1fr) repeat(var(--ledger-columns), calc(2 * var(--symbol-pitch)));
   grid-template-rows: var(--resource-size) repeat(5, minmax(0, var(--ledger-step)));
   align-content: start; min-width: 0; padding-inline-end: var(--count-room);
 }
@@ -508,22 +503,13 @@ button.res-row-prod { width: 100%; height: 100%; }
 .res-row-price svg { width: .84em; height: .84em; flex-shrink: 1; min-width: 0; }
 .res-row-price b { font: inherit; }
 .res-row-price.has-disc { color: var(--ink-green-deep); }
-/* Each symbol row ends on the final resource's centre, but uses its own narrower pitch. */
-.symbol-line {
-  --symbol-label-room: calc(2.3 * var(--label-size));
-  --symbol-pitch: min(calc(var(--symbol-height) + max(3px,.28rem)),
-    calc((100cqi - var(--symbol-label-room) - var(--count-room) - var(--resource-size) / 2) / var(--symbol-columns)));
-  --glyph-size: min(var(--symbol-height),calc(var(--symbol-pitch) - min(max(3px,.28rem),var(--symbol-pitch) * .24)));
-}
-@container (max-width:140px) {
-  .city-dashboard:has(.chain-more) .symbol-line { --symbol-label-room:calc(2.3 * var(--label-size) + .8rem); }
-}
 .ledger-symbols > [hidden], .chain-more[hidden] { display:none; }
+.ledger-line.symbol-line { grid-template-rows:minmax(0,1fr); }
 .ledger-line.symbol-line > :is(.ledger-label,.ledger-caption) {
   grid-column:1 / -1; grid-row:1; justify-self:start;
 }
 .ledger-values.ledger-symbols {
-  grid-column:-2 / -1; grid-row:1; justify-self:center;
+  grid-column:-2 / -1; grid-row:1; justify-self:end;
   display:flex; align-items:center; justify-content:flex-end; width:var(--symbol-pitch); height:100%;
 }
 .ledger-symbols:empty::after { content:"—"; width:100%; text-align:center; color:var(--ink-muted); opacity:.58; font:500 var(--label-size)/1 var(--serif); }
@@ -533,9 +519,14 @@ button.res-row-prod { width: 100%; height: 100%; }
 }
 .ledger-symbols > * > svg { display:block; width:var(--glyph-size); height:var(--glyph-size); }
 .sci-dot { color:var(--ink-green); }
+/* Keep the pair count in the upper corner of its own slot, including on narrow city wings. */
+.sci-dot.is-pair {
+  --quantity-size:max(6px,.63rem);
+  display:flex; flex-direction:column-reverse; align-items:center; justify-content:center;
+}
+.sci-dot.is-pair svg { max-height:calc(100% - var(--quantity-size)); }
 .sci-dot b {
-  position:absolute; left:calc(50% + var(--glyph-size) / 2); top:calc(50% - var(--glyph-size) / 2);
-  font:700 max(6px,.63rem)/1 var(--serif); color:var(--ink-body);
+  flex:none; align-self:flex-end; font:700 var(--quantity-size)/1 var(--serif); color:var(--ink-body);
 }
 .mini-ptoken { color:var(--ink-green-deep); }
 .city-chain-pip { color:#4e4132; }
@@ -11047,7 +11038,7 @@ SOFTWARE.
     const chainPipsHtml = ownedChainsArr.map(c =>
       `<span class="city-chain-pip" role="img" aria-label="${Dialogs.esc(Data.CHAIN_META[c].name)}">${Icons.chain(c)}</span>`
     ).join('');
-    const symbolColumns = Math.max(5, sciEntries.length, p.tokens.length);
+    const symbolColumns = Math.max(2 * Data.RESOURCES.length, ...state.players.map(player => player.tokens.length));
 
     const canBuildWonderWithSelected =
       state.phase === 'play' && isActive && !isAiTurn() && selectedSlot !== null && state.wondersBuiltTotal < 7;
