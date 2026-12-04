@@ -508,26 +508,37 @@ button.res-row-prod { width: 100%; height: 100%; }
 .res-row-price svg { width: .84em; height: .84em; flex-shrink: 1; min-width: 0; }
 .res-row-price b { font: inherit; }
 .res-row-price.has-disc { color: var(--ink-green-deep); }
-.ledger-symbols:empty::after {
-  content: "—"; justify-self: center;
-  color: var(--ink-muted); opacity: .58; font: 500 var(--label-size)/1 var(--serif);
+/* Each symbol row ends on the final resource's centre, but uses its own narrower pitch. */
+.symbol-line {
+  --symbol-label-room: calc(2.3 * var(--label-size));
+  --symbol-pitch: min(calc(var(--symbol-height) + max(3px,.28rem)),
+    calc((100cqi - var(--symbol-label-room) - var(--count-room) - var(--resource-size) / 2) / var(--symbol-columns)));
+  --glyph-size: min(var(--symbol-height),calc(var(--symbol-pitch) - min(max(3px,.28rem),var(--symbol-pitch) * .24)));
 }
+@container (max-width:140px) {
+  .city-dashboard:has(.chain-more) .symbol-line { --symbol-label-room:calc(2.3 * var(--label-size) + .8rem); }
+}
+.ledger-symbols > [hidden], .chain-more[hidden] { display:none; }
+.ledger-line.symbol-line > :is(.ledger-label,.ledger-caption) {
+  grid-column:1 / -1; grid-row:1; justify-self:start;
+}
+.ledger-values.ledger-symbols {
+  grid-column:-2 / -1; grid-row:1; justify-self:center;
+  display:flex; align-items:center; justify-content:flex-end; width:var(--symbol-pitch); height:100%;
+}
+.ledger-symbols:empty::after { content:"—"; width:100%; text-align:center; color:var(--ink-muted); opacity:.58; font:500 var(--label-size)/1 var(--serif); }
 .ledger-symbols > * {
-  position: relative; display: grid; place-items: center; justify-self: center;
-  width: min(calc(100% - var(--count-room)), var(--symbol-height)); aspect-ratio: 1;
-  padding: 0; border: 0; background: transparent; line-height: 1;
+  position:relative; flex:0 0 var(--symbol-pitch); height:100%; display:grid; place-items:center;
+  padding:0; border:0; background:transparent; line-height:1;
 }
-.sci-dot { color: var(--ink-green); }
-.sci-dot svg { display: block; width: 100%; height: 100%; }
+.ledger-symbols > * > svg { display:block; width:var(--glyph-size); height:var(--glyph-size); }
+.sci-dot { color:var(--ink-green); }
 .sci-dot b {
-  position: absolute; left: 100%; top: 0;
-  font: 700 max(6px, .63rem)/1 var(--serif); color: var(--ink-body);
+  position:absolute; left:calc(50% + var(--glyph-size) / 2); top:calc(50% - var(--glyph-size) / 2);
+  font:700 max(6px,.63rem)/1 var(--serif); color:var(--ink-body);
 }
-.mini-ptoken { color: var(--ink-green-deep); }
-.city-chain-pip { color: #4e4132; }
-.ledger-symbols :is(.mini-ptoken, .city-chain-pip) > svg {
-  display: block; width: 100%; height: 100%; transform: scale(1.15);
-}
+.mini-ptoken { color:var(--ink-green-deep); }
+.city-chain-pip { color:#4e4132; }
 .chain-more {
   align-self: stretch; padding: 0 .12rem; border: 0; background: transparent;
   color: var(--ink-body); font: 700 .82rem/1 var(--serif); text-decoration: underline;
@@ -716,6 +727,69 @@ button.res-row-prod { width: 100%; height: 100%; }
 #pyramid-stage,.exp-folio:has(> .pyramid-canvas) {
   position: relative; flex: 1; min-width: 0; min-height: 0;
   container-type: size;
+}
+
+/* The result occupies the tableau's place. The rails and both city archives stay on the table. */
+#surface[data-settled] #pyramid-stage {
+  display:flex; flex-direction:column; justify-content:center; align-items:center;
+  padding-block:clamp(2px,.4rem,8px);
+}
+.final-record {
+  flex:0 1 auto; min-height:0; width:min(100%,540px); overflow:auto;
+  overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:#a28854 transparent;
+  touch-action:pan-y pinch-zoom;
+}
+.final-record:focus-visible { outline:1px solid var(--seat0-main); outline-offset:-2px; }
+.final-tally { padding:2px clamp(2px,3cqw,20px) 0; color:#332c20; }
+.final-verdict {
+  display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; text-align:start; gap:clamp(7px,2cqw,14px);
+  padding-bottom:clamp(4px,1.4cqh,12px);
+}
+.final-verdict h2 { margin:0; overflow-wrap:anywhere; color:#473b28; font:750 clamp(18px,5.6cqw,34px)/1.12 var(--serif); }
+.final-verdict[data-winner="0"] h2 { color:var(--seat0-dark); }
+.final-verdict[data-winner="1"] h2 { color:var(--seat1-dark); }
+.final-verdict p { margin:4px 0 0; color:#655239; font:600 clamp(10.5px,2.65cqw,14px)/1.35 var(--serif); }
+.final-laurel { --reward-ink:#897044; width:clamp(23px,6cqw,34px); margin-inline-end:.2em; }
+.final-laurel svg { display:block; width:100%; height:auto; }
+.final-tally .score-table { table-layout:fixed; font-size:clamp(11px,min(3.35cqw,4.75cqh),17px); }
+.final-tally .score-table th,.final-tally .score-table td { padding:clamp(1px,.48cqh,5px) .27em; line-height:1.2; }
+.final-tally .score-table thead th { overflow-wrap:anywhere; border-bottom:1px solid #bba477; }
+.final-tally .score-table :is(th,td):first-child { width:46%; padding-left:0; }
+.final-tally .score-table tbody td { border:0; }
+.tie-note { display:inline-block; margin-inline-start:.4em; color:#645537; font:600 .82em/1.15 var(--serif); }
+.final-tally .score-table tbody td:first-child { color:#463e2d; font-weight:550; }
+.final-tally .score-table tfoot { background:none; border-top:2px solid #a88b56; }
+.final-tally .score-table tfoot td { padding-top:.26em; font-size:clamp(15px,4.9cqw,26px); }
+.final-tally .score-table tfoot td:first-child { font:700 clamp(12px,3.2cqw,16px)/1.3 var(--serif); }
+.final-tableau { margin-top:6px; font:600 clamp(10px,2.6cqw,13px)/1.5 var(--serif); color:#69573b; }
+.final-tableau summary { width:max-content; padding:4px 0; cursor:pointer; }
+.final-tableau-stage { position:relative; width:100%; height:clamp(180px,70cqw,330px); container-type:size; }
+#surface[data-settled] #action-dock { display:none; }
+.rematch-button {
+  flex:none; display:flex; align-items:center; justify-content:center; gap:.56em;
+  min-height:44px; width:min(94%,300px); margin:clamp(4px,1.5cqh,14px) 0 0; padding:4px 8px;
+  border:0; background:transparent; color:#203f3c; cursor:pointer;
+  font:750 clamp(16px,1.5rem,22px)/1.2 var(--serif); letter-spacing:.1em;
+}
+.rematch-button::before,.rematch-button::after { content:""; height:1px; width:clamp(19px,5cqw,40px); background:#806e48; }
+.rematch-button .uicon { width:1em; height:1em; color:#72552c; }
+.rematch-button:focus-visible { outline:1px solid currentColor; outline-offset:-2px; }
+@media (hover:hover) { .rematch-button:hover span { text-decoration:underline; text-underline-offset:.24em; } }
+.rematch-button:active { transform:translateY(1px); }
+
+@media (orientation:landscape) {
+  #surface[data-settled] #arena-zone { grid-row:2 / 4; }
+}
+@media (orientation:portrait) and (max-height:600px) {
+  #surface[data-settled] #playfield { --seat-band:min(20cqh,114px); }
+}
+@container (max-height:340px) {
+  .final-tally .score-table { font-size:clamp(11px,min(3.35cqw,3.9cqh),14px); }
+  .final-tally .score-table :is(th,td) { padding-block:1px; }
+  .final-tally .score-table tfoot td { font-size:clamp(14px,4.2cqw,19px); }
+  .final-verdict { padding-bottom:4px; }
+  .final-verdict p { margin-top:2px; }
+  .rematch-button { margin-top:3px; }
 }
 
 /* ---- Overlapping Age Pyramid (Official 44x67 Slim Architectural Proportion) ---- */
@@ -2031,16 +2105,6 @@ button.res-row-prod { width: 100%; height: 100%; }
 }
 
 /* Victory Settlement Table */
-.victory-banner {
-  position: relative; display: flex; flex-direction: column; justify-content: center;
-  min-height: max(56px,6.5rem); padding: .4rem 39% .85rem 0; margin-bottom: .5rem;
-}
-.victory-banner::after {
-  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; pointer-events: none;
-  background: var(--img-ink-rule) center / 100% 100% no-repeat;
-}
-.victory-banner h3 { margin: .2rem 0 .25rem; font: 750 max(16px,1.5rem)/1.25 var(--serif); color: var(--ink-body); overflow-wrap: anywhere; }
-.victory-banner p { margin: 0; font: 600 max(10px,.88rem)/1.4 var(--serif); color: var(--ink-muted); }
 .score-table { width: 100%; border-collapse: collapse; font-size: max(10px,.93rem); font-variant-numeric: tabular-nums lining-nums; }
 .score-table th, .score-table td {
   padding: .34rem .45rem; border-bottom: 1px solid #b5996f44; text-align: center;
@@ -6803,7 +6867,7 @@ button.exp-chair:disabled { opacity:.7; }
     });
   }
 
-  function scoreTable(state, [s0,s1], totalLabel) {
+  function scoreTable(state, [s0,s1], totalLabel, blueTiebreak = false) {
     const rows = [
       ['蓝色市政', s0.blue, s1.blue],
       ['绿色科技', s0.green, s1.green],
@@ -6817,7 +6881,7 @@ button.exp-chair:disabled { opacity:.7; }
     ];
     return `<table class="score-table">
           <thead><tr><th scope="col">计分项</th><th scope="col" class="score-p0">${esc(state.players[0].name)}</th><th scope="col" class="score-p1">${esc(state.players[1].name)}</th></tr></thead>
-          <tbody>${rows.map(([l, a, b]) => `<tr><td>${l}</td><td class="score-p0">${a}</td><td class="score-p1">${b}</td></tr>`).join('')}</tbody>
+          <tbody>${rows.map(([l, a, b], index) => `<tr><td>${l}${index === 0 && blueTiebreak ? '<small class="tie-note">同分决胜</small>' : ''}</td><td class="score-p0">${a}</td><td class="score-p1">${b}</td></tr>`).join('')}</tbody>
           <tfoot><tr><td>${totalLabel}</td><td class="score-p0">${s0.total}</td><td class="score-p1">${s1.total}</td></tr></tfoot>
         </table>`;
   }
@@ -7314,40 +7378,20 @@ button.exp-chair:disabled { opacity:.7; }
     });
   }
 
-  function showVictory(layer, state, { onNewGame, onInspectBoard }) {
+  function finalScoreHtml(state) {
     const w = state.winner;
-    const [s0, s1] = w.scores;
+    const scores = state.players.map((player, seat) =>
+      w.scores?.[seat] ?? Engine.calculateScoreBreakdown(state, seat));
+    const blueTiebreak = w.reason === 'civilian' && scores[0].total === scores[1].total;
     const reasonMap = {
-      political: '政治霸权胜利 · 同时控制六个议席',
-      scienceTie: '双方同时取得科技霸权',
-      military: '军事压制胜利 · 攻陷对手首都',
-      science:  '科技霸权胜利 · 集齐 6 种不同科技符号',
-      civilian: s0.total===s1.total
-        ? `总分同为 ${s0.total} 分 · 蓝牌 ${Math.max(s0.blue,s1.blue)} 比 ${Math.min(s0.blue,s1.blue)} 分胜出`
-        : `市政胜利 · ${Math.max(s0.total,s1.total)} 比 ${Math.min(s0.total,s1.total)} 分`,
-      tie:      `总分同为 ${s0.total} 分 · 蓝牌同为 ${s0.blue} 分`,
+      political:'政治胜利', military:'军事胜利', science:'科技胜利',
+      civilian:'市政胜利', tie:'平局', scienceTie:'科技平局',
     };
     const headline = w.seat === -1 ? '双城共享荣耀' : `${state.players[w.seat].name} 获胜`;
-    const bodyHtml = `
-      <div class="victory-banner">
-        <h3>${esc(headline)}</h3>
-        <p>${esc(reasonMap[w.reason] || '')}</p>
-      </div>
-      ${scoreTable(state,w.scores,"总分")}
-    `;
-    const footHtml = `
-      <button type="button" class="dlg-btn primary" id="btn-play-again">再来一局</button>
-    `;
-    openFolio(layer, {
-      title: '终局结算', closeLabel: '查看棋盘', onClose: onInspectBoard,
-      wide: true,
-      bodyHtml,
-      footHtml,
-    });
-    layer.querySelector('#btn-play-again')?.addEventListener('click', () => {
-      closeFolio(layer);
-      onNewGame();
-    });
+    return `<header class="final-verdict" data-winner="${w.seat}">
+        <div><h2>${esc(headline)}</h2><p>${esc(reasonMap[w.reason] || '')}</p></div>
+        <span class="final-laurel" aria-hidden="true">${Icons.ui('vp')}</span>
+      </header>${scoreTable(state,scores,'总分',blueTiebreak)}`;
   }
 
   root.DuelDialogs = Object.freeze({
@@ -7370,7 +7414,7 @@ button.exp-chair:disabled { opacity:.7; }
     showChooseStarter,
     showTokenChoice,
     showCardChoice,
-    showVictory,
+    finalScoreHtml,
   });
 })(typeof globalThis !== 'undefined' ? globalThis : window);
 </script>
@@ -9820,7 +9864,6 @@ SOFTWARE.
   let aiRequest = 0;
   let scheduledState = null;
   let ceremonyState = null;
-  let victoryShown = false;
   let settingsActive = false;
   let inspectedChoice = null;
   let justRevealedSlots = new Set();
@@ -9939,7 +9982,6 @@ SOFTWARE.
     prefs = loadPrefs();
     selectedSlot = null;
     pickingWonder = false;
-    victoryShown = false;
     justRevealedSlots.clear();
     Dialogs.closeFolio(dialogLayer);
     if (surfaceEl.hidden || !state) showCover();
@@ -10328,13 +10370,6 @@ SOFTWARE.
     });
   }
 
-  function openVictoryDialog() {
-    victoryShown = true;
-    Dialogs.showVictory(dialogLayer, state, {
-      onNewGame: () => openNewGameDialog({ onBack: openVictoryDialog }),
-    });
-  }
-
   function startNewGame() {
     cancelComputerTurn();
     cancelCeremony();
@@ -10349,7 +10384,6 @@ SOFTWARE.
     undoStack = [];
     selectedSlot = null;
     pickingWonder = false;
-    victoryShown = false;
     justRevealedSlots = new Set();
     persistGame();
     sfx('paper');
@@ -10446,7 +10480,7 @@ SOFTWARE.
       setTimeout(() => sfx('flip'), 135);
     }
 
-    renderAll();
+    renderAll({deferSettlement:state.phase === 'over'});
 
     // Launch physical card / wonder flight
     if (flightSource && Motion) {
@@ -10506,6 +10540,7 @@ SOFTWARE.
     const continueTurn = () => {
       if (state !== committedState || surfaceEl.hidden) return;
       ceremonyState = null;
+      if (state.phase === 'over') renderAll();
       maybeTriggerPendingModalOrAI();
     };
     const afterCeremony = () => {
@@ -10607,7 +10642,6 @@ SOFTWARE.
     selectedSlot = null;
     inspectedChoice = null;
     pickingWonder = false;
-    victoryShown = false;
     justRevealedSlots = new Set();
     persistGame();
     Dialogs.closeFolio(dialogLayer);
@@ -10629,17 +10663,7 @@ SOFTWARE.
     if (scheduledState === state) return;
     if (scheduledState) cancelComputerTurn();
 
-    if (state.phase === 'over') {
-      if (!victoryShown) {
-        const finishedGame = state;
-        scheduledState = state;
-        aiTimer = setTimeout(() => {
-          if (state !== finishedGame || !turnAvailable() || victoryShown) return;
-          openVictoryDialog();
-        }, 560);
-      }
-      return;
-    }
+    if (state.phase === 'over') return;
 
     if (isAiTurn()) {
       const snap = state;
@@ -10943,6 +10967,36 @@ SOFTWARE.
     return true;
   }
 
+  function fitChainRow(seat) {
+    const more = seat.querySelector('[data-open-chains]');
+    if (!more) return;
+    const caption = more.parentElement;
+    const strip = caption.nextElementSibling;
+    const pitch = strip.getBoundingClientRect().width;
+    if (!pitch) return;
+    // Absolute distances also work across the face-to-face seat's 180° rotation.
+    const center = el => { const b=el.getBoundingClientRect(); return b.left + b.width/2; };
+    const label = caption.querySelector('.ledger-label');
+    const room = Math.abs(center(strip) - center(label)) - label.getBoundingClientRect().width/2 - 1;
+    const slots = strip.children;
+    let capacity = Math.max(1, Math.floor(room / pitch + .5));
+    more.hidden = slots.length <= capacity;
+    if (!more.hidden) {
+      let hidden = slots.length - capacity;
+      do {
+        more.textContent = '+' + hidden;
+        const reserve = more.getBoundingClientRect().width + parseFloat(getComputedStyle(caption).columnGap);
+        capacity = Math.min(capacity, Math.max(1, Math.floor((room - reserve) / pitch + .5)));
+        hidden = slots.length - capacity;
+      } while (more.textContent !== '+' + hidden);
+    }
+    for (let i=0; i<slots.length; i++) slots[i].hidden = i >= capacity;
+  }
+
+  const seatResize = new ResizeObserver(entries => entries.forEach(entry => fitChainRow(entry.target)));
+  seatEls.forEach(el => seatResize.observe(el));
+  document.fonts.ready.then(() => seatEls.forEach(fitChainRow));
+
   function renderSeat(seat) {
     const el = seatEls[seat];
     const p = state.players[seat];
@@ -10977,12 +11031,10 @@ SOFTWARE.
     ).join('');
 
     const ownedChainsArr = [...Engine.getOwnedChains(p)];
-    const visibleChains = ownedChainsArr.length > 6 ? ownedChainsArr.slice(0, 5) : ownedChainsArr;
-    const chainPipsHtml = visibleChains.map(c =>
+    const chainPipsHtml = ownedChainsArr.map(c =>
       `<span class="city-chain-pip" role="img" aria-label="${Dialogs.esc(Data.CHAIN_META[c].name)}">${Icons.chain(c)}</span>`
     ).join('');
-    const moreChains = ownedChainsArr.length - visibleChains.length;
-    const ledgerColumns = Math.max(Data.RESOURCES.length, sciEntries.length, p.tokens.length, visibleChains.length);
+    const symbolColumns = Math.max(5, sciEntries.length, p.tokens.length);
 
     const canBuildWonderWithSelected =
       state.phase === 'play' && isActive && !isAiTurn() && selectedSlot !== null && state.wondersBuiltTotal < 7;
@@ -11037,7 +11089,7 @@ SOFTWARE.
               <button type="button" class="stat-chip coins" aria-haspopup="dialog" aria-label="国库 ${p.coins} 金${p.reserve?'，神币 '+p.reserve+' 枚':''}，查阅城邦档案">${Icons.ui('coin')}<b>${p.coins}</b>${p.reserve?'<small class="reserve-coins">+'+p.reserve+'</small>':''}</button>
               <button type="button" class="stat-chip vp" data-open-scores aria-label="实时得分明细，${score.total} 分">${Icons.ui('vp')}<b>${score.total}</b></button>
             </div>
-            <div class="city-dashboard" style="--ledger-columns:${ledgerColumns}; --row-slots:${Data.RESOURCES.length}">
+            <div class="city-dashboard" style="--ledger-columns:${Data.RESOURCES.length}; --row-slots:${Data.RESOURCES.length}; --symbol-columns:${symbolColumns}">
               <div class="ledger-values resource-heading">${resourceIcons}</div>
               <div class="ledger-line">
                 <span class="ledger-label">产出</span><div class="ledger-values">${amounts}</div>
@@ -11045,14 +11097,14 @@ SOFTWARE.
               <div class="ledger-line">
                 <span class="ledger-label">买价</span><div class="ledger-values">${tradePrices}</div>
               </div>
-              <div class="ledger-line" style="--row-slots:${Math.max(1, sciEntries.length)}">
+              <div class="ledger-line symbol-line">
                 <span class="ledger-label">科技</span><div class="ledger-values ledger-symbols" role="group" aria-label="科技符号">${sciHtml}</div>
               </div>
-              <div class="ledger-line" style="--row-slots:${Math.max(1, p.tokens.length)}">
+              <div class="ledger-line symbol-line">
                 <span class="ledger-label">发展</span><div class="ledger-values ledger-symbols" role="group" aria-label="发展标记">${tokensHtml}</div>
               </div>
-              <div class="ledger-line" style="--row-slots:${Math.max(1, visibleChains.length)}">
-                <span class="ledger-caption"><span class="ledger-label">连锁</span>${moreChains ? `<button type="button" class="chain-more" data-open-chains aria-label="查阅全部 ${ownedChainsArr.length} 个连锁符号">+${moreChains}</button>` : ''}</span>
+              <div class="ledger-line symbol-line">
+                <span class="ledger-caption"><span class="ledger-label">连锁</span>${ownedChainsArr.length ? `<button type="button" class="chain-more" data-open-chains hidden aria-label="查阅全部 ${ownedChainsArr.length} 个连锁符号"></button>` : ''}</span>
                 <div class="ledger-values ledger-symbols" role="group" aria-label="连锁符号">${chainPipsHtml}</div>
               </div>
             </div>
@@ -11064,6 +11116,7 @@ SOFTWARE.
       </div>
     `)) return;
 
+    fitChainRow(el);
     const cityLeaf = el.querySelector('.city-leaf');
     cityLeaf.onclick=event=>{
       const button=event.target.closest('button');
@@ -11076,7 +11129,9 @@ SOFTWARE.
     el.querySelectorAll('[data-open-scores]').forEach(btn => {
       btn.onclick=()=>{
         sfx('select');
-        Dialogs.showScoreBreakdown(dialogLayer, state);
+        const record = stageEl.querySelector('.final-record');
+        if (record) { record.scrollTop = 0; record.focus({preventScroll:true}); }
+        else Dialogs.showScoreBreakdown(dialogLayer, state);
       };
     });
     el.querySelectorAll('[data-wild-resource]').forEach(btn => {
@@ -11121,8 +11176,8 @@ SOFTWARE.
     if(statusEl.dataset.turn!==String(state.turn)) statusEl.dataset.turn=String(state.turn);
     const activeName = state.players[state.turn]?.name || '';
     if (state.phase === 'over') {
-      const wName = state.winner.seat === -1 ? '平局共享荣耀' : `${state.players[state.winner.seat].name} 获胜`;
-      updateBoardMarkup(statusEl,`<div class="status-main"><span class="age-pill">终局</span><span>${Dialogs.esc(wName)}</span></div>`);
+      const age = ['', '第一时代', '第二时代', '第三时代'][state.age] || '';
+      updateBoardMarkup(statusEl,`<div class="status-main"><span class="age-pill">终局</span><span>${age}</span></div>`);
       return;
     }
     if (state.phase === 'draft') {
@@ -11261,6 +11316,18 @@ SOFTWARE.
     `;
   }
 
+  function renderFinalRecord() {
+    const remaining = state.pyramid.filter(node => !node.taken).length;
+    const tableau = remaining ? `<details class="final-tableau"><summary>剩余牌阵 · ${remaining} 张</summary>
+      <div class="final-tableau-stage">${renderTableauHtml(state,{})}</div></details>` : '';
+    updateBoardMarkup(stageEl,`<section class="final-record" tabindex="0" aria-label="终局得分明细">
+      <div class="final-tally">${Dialogs.finalScoreHtml(state)}${tableau}</div></section>
+      <button type="button" class="rematch-button" id="dock-new-game">
+        ${Icons.ui('replay')}<span>再来一局</span>
+      </button>`);
+    stageEl.querySelector('#dock-new-game').onclick = () => openNewGameDialog();
+  }
+
   function renderPyramidStage() {
     updateBoardMarkup(stageEl,renderTableauHtml(state,{selected:selectedSlot,revealed:justRevealedSlots}));
     justRevealedSlots = new Set();
@@ -11270,7 +11337,7 @@ SOFTWARE.
         if(!btn) return;
         e.stopPropagation();
         const slot = Number(btn.dataset.slot);
-        if (inspectedChoice !== null || !Engine.isSlotAvailable(state, slot)) {
+        if (state.phase === 'over' || inspectedChoice !== null || !Engine.isSlotAvailable(state, slot)) {
           inspectCardButton(btn);
           return;
         }
@@ -11299,15 +11366,7 @@ SOFTWARE.
   }
 
   function renderActionDock() {
-    if (state.phase === 'over') {
-      dockEl.innerHTML = `
-        <button type="button" class="act-btn primary" id="dock-show-result">终局计分</button>
-        <button type="button" class="act-btn wonder" id="dock-new-game">再来一局</button>
-      `;
-      dockEl.querySelector('#dock-show-result')?.addEventListener('click', openVictoryDialog);
-      dockEl.querySelector('#dock-new-game')?.addEventListener('click', () => openNewGameDialog());
-      return;
-    }
+    if (state.phase === 'over') { dockEl.replaceChildren(); return; }
 
     if (isAiTurn()) {
       if(state.ext) {renderIdleDock('',state.phase==='draft');return;}
@@ -11405,8 +11464,11 @@ SOFTWARE.
     });
   }
 
-  function renderAll() {
+  function renderAll({deferSettlement = false} = {}) {
     if (!state) return;
+    const settled = state.phase === 'over' && !deferSettlement;
+    surfaceEl.toggleAttribute('data-settled', settled);
+    stageEl.parentElement.setAttribute('aria-label', settled ? '终局结算' : '时代牌阵');
     surfaceEl.toggleAttribute('data-with-expansions', Boolean(state.ext));
     if(surfaceEl.dataset.phase!==state.phase) surfaceEl.dataset.phase=state.phase;
     if(surfaceEl.dataset.picking!==String(pickingWonder)) surfaceEl.dataset.picking=String(pickingWonder);
@@ -11415,7 +11477,8 @@ SOFTWARE.
     renderSeat(0);
     renderSeat(1);
     renderStatusRibbon();
-    if (state.phase === 'draft' || !state.age) renderDraftStage();
+    if (settled) renderFinalRecord();
+    else if (state.phase === 'draft' || !state.age) renderDraftStage();
     else renderPyramidStage();
     renderActionDock();
   }
@@ -11428,7 +11491,6 @@ SOFTWARE.
     Music?.unlock();
     sfx('paper');
     if (action === 'resume') {
-      if (state.phase === 'over') victoryShown = false;
       showSurface();
       return;
     }
