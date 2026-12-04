@@ -124,6 +124,9 @@ svg { display: inline-block; vertical-align: middle; flex: none; }
 
 /* ---- Primary Grid — Unified Hand-Painted Sea-Chart Tabletop ---- */
 #playfield {
+  --tool-size: clamp(30px, 5.3cqw, 48px);
+  --tool-gap: clamp(2px, .48cqw, 6px);
+  --toolbar-width: calc(3 * var(--tool-size) + 2 * var(--tool-gap));
   width: 100%; height: 100%; display: grid; position: relative;
   user-select: none; -webkit-user-select: none; touch-action: manipulation;
   padding: 1.2cqh 1.2cqw;
@@ -140,6 +143,7 @@ svg { display: inline-block; vertical-align: middle; flex: none; }
 #table-crown {
   grid-area: crown; position: relative; z-index: 45; isolation: isolate;
   display: grid;
+  grid-template-rows: minmax(0,1fr); min-height:0;
   grid-template-columns: minmax(11.4rem, 1.08fr) minmax(0, 4.04fr) minmax(11.4rem, 1.08fr);
   align-items: stretch;
   gap: 0;
@@ -164,7 +168,7 @@ svg { display: inline-block; vertical-align: middle; flex: none; }
   padding: .14rem .62rem .14rem .26rem;
   border: 0; border-radius: 0;
   background: transparent; box-shadow: none;
-  font: 700 .82rem/1.15 var(--serif); color: var(--ink);
+  font: 700 clamp(13px, 2.15cqw, 21px)/1.17 var(--serif); color: var(--ink);
   min-width: 0;
 }
 .status-main {
@@ -174,10 +178,11 @@ svg { display: inline-block; vertical-align: middle; flex: none; }
   display: block; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   color: var(--seat0-dark); font-weight: 700;
 }
+.status-player .turn-label { font-size:.86em; font-weight:600; }
 #status-ribbon .age-pill {
   position: relative; isolation: isolate;
-  padding: .16rem .88rem .16rem .46rem; border-radius: 0; background: transparent; color: #f8e5ae;
-  font: 700 .76rem/1.12 var(--serif); letter-spacing: .04em; white-space: nowrap;
+  padding: .18em .7em .19em .44em; border-radius: 0; background: transparent; color: #ffebbd;
+  font: 700 clamp(12px, 1.85cqw, 18px)/1.15 var(--serif); letter-spacing: .045em; white-space: nowrap;
 }
 #status-ribbon .age-pill::before {
   content: ""; position: absolute; inset: -1px 0 -1px -3px; z-index: -1;
@@ -187,12 +192,12 @@ svg { display: inline-block; vertical-align: middle; flex: none; }
 }
 #status-ribbon[data-turn="1"] .status-player { color: var(--seat1-dark); }
 #toolbar {
-  display: flex; align-items: center; justify-content: flex-end; flex-wrap: nowrap; gap: .22rem;
-  padding: .14rem .2rem .14rem .5rem;
+  display: grid; grid-template-columns: repeat(3,minmax(0,var(--tool-size))); align-items: center;
+  justify-content: end; gap: var(--tool-gap); min-width: 0; padding: 0;
   border: 0;
 }
 .tool-btn {
-  position: relative; isolation: isolate; width: 2rem; height: 2rem; border-radius: 0; padding: 0; flex: none;
+  position: relative; isolation: isolate; width: 100%; height: auto; aspect-ratio: 1; border-radius: 0; padding: 0;
   display: inline-flex; align-items: center; justify-content: center; line-height: 0;
   color: var(--ink-body); border: 0; background: transparent;
   transition: transform .15s var(--lift-ease), color .15s;
@@ -208,7 +213,7 @@ svg { display: inline-block; vertical-align: middle; flex: none; }
 .tool-btn:hover { color: var(--ink); }
 .tool-btn:is(:hover,:active,:focus-visible)::before { opacity: 1; }
 .tool-btn:disabled { opacity: .34; }
-.tool-btn svg { display: block; width: 58%; height: 58%; }
+.tool-btn svg { display: block; width: 55%; height: 55%; }
 .tool-badge {
   position: absolute; top: -.18rem; right: -.18rem; min-width: 1.06rem; height: 1.06rem;
   padding: 0 .2rem; border-radius: 0; border: 0;
@@ -751,9 +756,10 @@ button.res-row-prod { width: 100%; height: 100%; }
 .final-tally .score-table tfoot td:first-child { font:700 clamp(12px,3.2cqw,16px)/1.3 var(--serif); }
 .back-to-result {
   padding:3px .45em; border:0; background:transparent; color:var(--ink-body); cursor:pointer;
-  font:700 max(10px,.95rem)/1.25 var(--serif); text-decoration:underline; text-underline-offset:.19em;
+  font:700 .94em/1.2 var(--serif); text-decoration:underline; text-underline-offset:.19em;
 }
-#surface[data-settled] #action-dock { display:none; }
+/* The empty dock still sets the playfield row height when the score sheet opens. */
+#surface[data-settled] #action-dock { visibility:hidden; }
 .rematch-button {
   flex:none; display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
   align-items:center; gap:clamp(9px,2.8cqw,23px);
@@ -778,8 +784,8 @@ button.res-row-prod { width: 100%; height: 100%; }
 @media (orientation:landscape) {
   #surface[data-settled] #arena-zone { grid-row:2 / 4; }
 }
-@media (orientation:portrait) and (max-height:600px) {
-  #surface[data-settled] #playfield { --seat-band:min(18.6cqh,108px); }
+@media (orientation:portrait) {
+  #surface[data-settled] #arena-zone { grid-row:3 / 5; }
 }
 @container (max-height:340px) {
   .final-tally .score-table { font-size:clamp(11px,min(3.35cqw,3.9cqh),14px); }
@@ -2563,11 +2569,12 @@ button.exp-chair:disabled { opacity:.7; }
   }
   :root { --mat-light-direction: 180deg; --mat-position: 87% center; }
   #playfield {
+    --tool-size: clamp(36px, 11.3cqw, 48px);
     padding: 1.8cqh 1.2cqw;
     --side-rail: clamp(32px, 7.5cqw, 52px);
     grid-template-columns: var(--side-rail) minmax(0, 1fr) var(--side-rail);
     --seat-band: min(21cqh, 14.2rem);
-    grid-template-rows: auto var(--seat-band) minmax(0, 1fr) auto var(--seat-band);
+    grid-template-rows: var(--tool-size) var(--seat-band) minmax(0, 1fr) auto var(--seat-band);
     grid-template-areas:
       "menu  menu  menu"
       "seat1 seat1 seat1"
@@ -2581,14 +2588,16 @@ button.exp-chair:disabled { opacity:.7; }
   #conflict-zone { --rail-inset:.6rem; }
   #table-crown::before, #table-crown::after { content: none; }
   #status-ribbon {
-    grid-area: menu; justify-self: start; align-self: center; max-width: calc(100% - 8.5rem);
-    flex-direction: row; align-items: center; gap: .38rem; min-width: 0; padding: .08rem .2rem;
+    grid-area: menu; justify-self: start; align-self: center; max-width: calc(100% - var(--toolbar-width) - 6px);
+    flex-direction: row; align-items: center; min-width: 0; padding: 0 .25rem;
+    font-size: clamp(14px, 3.95cqw, 21px);
   }
+  #status-ribbon .status-main { flex-wrap: nowrap; gap: clamp(5px, 1.4cqw, 10px); }
+  #status-ribbon .age-pill { flex:none; font-size:clamp(12px, 3.45cqw, 18px); }
   #toolbar {
     grid-area: menu; justify-self: end; z-index: 45; align-self: center;
-    position: relative; flex-wrap: nowrap; gap: .12rem; padding: .04rem .1rem;
+    position: relative; width: var(--toolbar-width);
   }
-  #toolbar .tool-btn { width: max(24px, 2.1rem); height: max(24px, 2.1rem); }
   .progress-bar {
     /* Five equal slots occupy the middle fifteen of the military track's nineteen cells. */
     grid-area: seals; display: grid; grid-template-rows: repeat(5,minmax(0,1fr));
@@ -2705,11 +2714,6 @@ button.exp-chair:disabled { opacity:.7; }
 @media (orientation: portrait) and (aspect-ratio > 3/5) {
   #playfield { padding: max(3px, .65cqh) .65cqw; row-gap: .18rem; }
   .pyramid-canvas { --min-reveal: .43; }
-  #status-ribbon .age-pill {
-    background: none; color: #f8e5ae; font: 700 .86rem/1.15 var(--serif);
-    padding: .12rem .78rem .12rem .42rem;
-  }
-  #toolbar .tool-btn { width: max(24px, 2.25rem); height: max(24px, 2.25rem); }
 
   .city-leaf {
     grid-template-columns: minmax(0,1.02fr) minmax(0,.98fr); gap: .64rem;
@@ -2738,7 +2742,6 @@ button.exp-chair:disabled { opacity:.7; }
     row-gap: .2rem;
   }
 
-  #status-ribbon { font-size: .78rem; }
   .mil-zone-vp > svg { width: .84rem; height: .84rem; }
 
   .city-leaf, .seat-0 .city-leaf, .seat-1 .city-leaf {
@@ -2778,7 +2781,7 @@ button.exp-chair:disabled { opacity:.7; }
   #playfield {
     padding: 1.8cqh 1.4cqw;
     grid-template-columns: minmax(14.8rem, 1.4fr) minmax(0, 2.3fr) minmax(14.8rem, 1.4fr);
-    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-rows: clamp(50px, 13.8cqh, 59px) minmax(0, 1fr) auto;
     grid-template-areas:
       "crown crown crown"
       "seat0 arena seat1"
@@ -2787,13 +2790,10 @@ button.exp-chair:disabled { opacity:.7; }
   }
 
   #table-crown {
-    grid-template-columns: minmax(9.2rem, 1fr) minmax(0, 4.4fr) minmax(9.2rem, 1fr);
-    gap: 0; padding: .14rem .26rem .18rem;
+    grid-template-columns: minmax(var(--toolbar-width), 1fr) minmax(0, 4.4fr) minmax(var(--toolbar-width), 1fr);
+    align-items: center; gap: 0; padding: .14rem .26rem .18rem;
   }
-  #status-ribbon { padding: .06rem .34rem .06rem .16rem; gap: .12rem; font-size: .72rem; }
-  #status-ribbon .age-pill { font-size: .62rem; padding: .05rem .32rem; }
-  #toolbar { gap: .16rem; padding: .06rem .14rem .06rem .34rem; }
-  .tool-btn { width: 1.76rem; height: 1.76rem; }
+  #status-ribbon { padding: 0 .22rem 0 .15rem; }
 
   #conflict-zone { --rail-inset:.28rem; padding: 0 .4rem; gap: .16rem; }
   .progress-bar { min-height: 2.35rem; }
@@ -2878,16 +2878,14 @@ button.exp-chair:disabled { opacity:.7; }
   .dock-card-text { display: flex; align-items: baseline; gap: .45em; min-width: 0; }
   .dock-card-text b { flex: none; font-size: max(11px, .98rem); }
   .dock-card-text small { font-size: max(10px, .86rem); max-width: none; }
-  .board-summary-cost { display: flex; align-items: center; justify-content: flex-end; gap: .2rem; }
+  #action-dock .board-summary-cost { display:flex; align-items:center; justify-self:end; max-width:none; flex-wrap:nowrap; gap:.2rem; }
   .board-summary-cost .draft-pill { padding: 0; font-size: max(10px, .86rem); }
   .board-summary-cost svg { width: 1em; height: 1em; }
   #action-dock .dock-actions {
-    display: grid; grid-column: 1 / -1; grid-template-columns: repeat(3, minmax(max-content, 1fr)) auto;
+    display: grid; grid-column: 1 / -1; grid-auto-flow: column; grid-auto-columns: minmax(max-content, 1fr);
     gap: .3rem; width: 100%; align-items: stretch;
   }
-  #action-dock .dock-actions:has(#dock-plot) { grid-template-columns: repeat(4, minmax(max-content, 1fr)) auto; }
   #action-dock .dock-actions .act-btn { min-height: var(--action-height); padding-inline: .2rem; font-size: max(10px,.9rem); }
-  #action-dock #dock-cancel { min-width: 3em; }
 }
 
 @media (orientation:landscape) and (min-aspect-ratio:17/10) and (max-height:440px) {
@@ -2901,6 +2899,13 @@ button.exp-chair:disabled { opacity:.7; }
    Physical 100×65 mm Wonder Proportions & Cross-Viewport Foundations
    ========================================================================== */
 :root { --wonder-aspect: 100 / 65; }
+@media (orientation:landscape) {
+  #status-ribbon .status-main {
+    display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto 1.3em;
+    width:100%; justify-items:start; align-items:center; gap:2px;
+  }
+  #status-ribbon .back-to-result { height:100%; padding-block:0; }
+}
 .wonders-tray { container-type: size; }
 .wonder-hand {
   /* Fit two rows to the tray, then centre the entire hand. Spare space stays outside the gaps. */
@@ -2984,12 +2989,6 @@ button.exp-chair:disabled { opacity:.7; }
     box-shadow: none;
   }
   #status-ribbon { border: 0; padding: 0 .32rem 0 .12rem; gap: .2rem; }
-  #status-ribbon .status-main { column-gap: .34rem; row-gap: .08rem; }
-  #status-ribbon .age-pill {
-    padding: .12rem .82rem .12rem .42rem; color: #f8e5ae;
-    font: 700 .86rem/1.15 var(--serif); letter-spacing: .04em;
-  }
-  #status-ribbon .status-player { width: 100%; min-width: 0; font: 700 .94rem/1.15 var(--serif); }
 
   #conflict-zone {
     --rail-inset: .34rem;
@@ -3018,8 +3017,6 @@ button.exp-chair:disabled { opacity:.7; }
   .mil-cell { height: .82rem; }
   .mil-pawn { width: 1.58rem; height: 1.86rem; }
 
-  #toolbar { gap: .2rem; padding: 0 0 0 .2rem; border: 0; }
-  #toolbar .tool-btn { width: clamp(24px, 3.6cqw, 36px); height: auto; aspect-ratio: 1; }
 
   /* ---- Atmospheric Watercolor City Wings (Seamless Melt — Zero Hard Card Boxes!) ---- */
   .seat .city-leaf {
@@ -3192,7 +3189,6 @@ button.exp-chair:disabled { opacity:.7; }
     min-height: clamp(28px, 6.1cqh, 40px); padding: .2rem 1.08rem;
     border-radius: 0; font: 700 .94rem var(--serif);
   }
-  #dock-cancel { min-width: 3.1rem; }
   #dock-back-card { margin: 0 .25rem; }
   .wonder-pick-hint { min-width: 0; flex-wrap: wrap; justify-content: center; font-size: .94rem; }
   .wonder-pick-hint span { font-size: .88rem; }
@@ -11285,7 +11281,7 @@ SOFTWARE.
       updateBoardMarkup(statusEl,`
         <div class="status-main">
           <span class="age-pill">轮抽 ${state.draftRound + 1}/2</span>
-          <span class="status-player">当前：${Dialogs.esc(activeName)} · ${badge}</span>
+          <span class="status-player"><span class="turn-label">当前：</span>${Dialogs.esc(activeName)} · ${badge}</span>
         </div>
       `);
       return;
@@ -11295,7 +11291,7 @@ SOFTWARE.
     updateBoardMarkup(statusEl,`
       <div class="status-main">
         <span class="age-pill">${ageName}</span>
-        <span class="status-player">当前：${Dialogs.esc(activeName)}${aiTag}</span>
+        <span class="status-player"><span class="turn-label">当前：</span>${Dialogs.esc(activeName)}${aiTag}</span>
       </div>
     `);
   }
@@ -11556,7 +11552,6 @@ SOFTWARE.
         <button type="button" class="act-btn discard" id="dock-discard">弃置 +${discardGain}${Icons.ui('coin')}</button>
         <button type="button" class="act-btn wonder" id="dock-wonder" ${anyWonderAffordable ? '' : 'disabled'}>${state.wondersBuiltTotal >= 7 ? '已满7座' : `${Icons.ui('wonder')} 建奇迹`}</button>
         ${player.plots?.some(v=>!v.used&&!v.prepared)?'<button type="button" class="act-btn" id="dock-plot">准备密谋</button>':''}
-        <button type="button" class="act-btn ghost" id="dock-cancel" aria-label="取消">取消</button>
       </div>
     `;
 
@@ -11573,7 +11568,6 @@ SOFTWARE.
       syncSelectionUI();
       if (event.detail === 0) seatEls[seat].querySelector('.wonder-mini.is-buildable')?.focus({preventScroll:true});
     });
-    dockEl.querySelector('#dock-cancel').onclick = backOnBoard;
   }
 
   function renderAll({deferSettlement = false} = {}) {
