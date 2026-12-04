@@ -54,6 +54,7 @@
   --paper-rule: #8f775252;
   --paper-edge: 0 2px 6px rgba(42, 31, 18, 0.2);
   --gold: #d5a546;
+  --chain-gold: #ffdb8b;
   --gold-bright: #f7e19b;
   --gold-dark: #845a20;
   --card-brown: #78503c;
@@ -864,7 +865,7 @@ button.res-row-prod { width: 100%; height: 100%; }
   z-index: calc(2 + var(--row) * 2);
   padding: 0; border: 0; background: transparent;
   border-radius: var(--card-corner);
-  transition: transform .2s var(--lift-ease), filter .18s;
+  transition: filter .18s;
 }
 .pcard.is-covered { filter: brightness(.88) saturate(.92); cursor: pointer; }
 .pcard.is-covered.is-facedown { cursor: default; }
@@ -882,14 +883,44 @@ button.res-row-prod { width: 100%; height: 100%; }
 
 }
 .pcard.is-available { cursor: pointer; }
-.pcard.is-available.is-selected { z-index: 40; }
 .pcard:focus-visible { outline: 0; }
-.pcard:is(.is-selected, :focus-visible)::after {
-  content: ""; position: absolute; left: 1%; right: -2%; top: calc(100% + 1px);
-  height: clamp(3px, .36rem, 6px); pointer-events: none; z-index: 6;
-  background: var(--ink-body);
-  -webkit-mask: var(--mask-sweep) center / 100% 100% no-repeat;
-  mask: var(--mask-sweep) center / 100% 100% no-repeat;
+.pcard:focus-visible:not(.is-selected)::after {
+  content:""; position:absolute; inset:1px; z-index:6; pointer-events:none; border-radius:inherit;
+  border:1.5px dashed var(--ivory); box-shadow:inset 0 0 0 1px var(--indigo-deep);
+}
+.pcard.is-selected {
+  --rim:clamp(1.5px,calc(var(--cw) * .034),2.6px);
+  z-index:40;
+  box-shadow:0 0 0 var(--rim) var(--chain-gold), 0 0 0 calc(var(--rim) + .65px) #96713c,
+    0 0 4px 1px rgb(232 189 111 / .24);
+}
+@property --card-glint-angle {
+  syntax:"<angle>";
+  inherits:false;
+  initial-value:-34deg;
+}
+@supports (mask-composite:exclude) or (-webkit-mask-composite:xor) {
+  .pcard.is-selected::after {
+    content:""; position:absolute; inset:calc(0px - var(--rim)); z-index:6; pointer-events:none;
+    border-radius:calc(6% + var(--rim)) / calc(3.96% + var(--rim)); padding:var(--rim);
+    background:
+      conic-gradient(from var(--card-glint-angle,-34deg), transparent 0deg 292deg, #fff2c949 319deg,
+        #fff6d9ee 339deg, #fff9e8 345deg, #fff1c456 355deg, transparent 360deg),
+      linear-gradient(135deg, #f2d18c, #be9654 25%, var(--chain-gold) 48%, #bc904a 70%, #edcb85);
+    -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+    -webkit-mask-composite:xor;
+    mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+    mask-composite:exclude;
+  }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .pcard.is-selected::after { animation:card-rim-glint 4.8s linear infinite; }
+  #surface[data-holding] .pcard.is-selected::after,
+  body:has(#dialog-layer:not(:empty)) .pcard.is-selected::after { animation-play-state:paused; }
+}
+@keyframes card-rim-glint {
+  from { --card-glint-angle:-34deg; }
+  to { --card-glint-angle:326deg; }
 }
 
 /* ============================================================================
@@ -922,10 +953,6 @@ button.res-row-prod { width: 100%; height: 100%; }
     0% { background-position:-150% 0; }
     47%, 100% { background-position:245% 0; }
   }
-}
-.pcard.is-selected .dcard {
-  outline: 0;
-  box-shadow: 0 6px 13px -2px rgb(32 32 32 / .24);
 }
 
 /* Authentic 7 Wonders: Duel Palette */
@@ -977,7 +1004,7 @@ button.res-row-prod { width: 100%; height: 100%; }
 .dcard-effect:has(.chain-out-badge) { --mark:29cqi; gap:1.6cqi; font-size:21cqi; }
 .chain-out-badge {
   display:inline-flex; align-items:center; justify-content:center; flex:none;
-  width:26cqi; height:26cqi; margin-inline-start:1cqi; color:#ffdb8b;
+  width:26cqi; height:26cqi; margin-inline-start:1cqi; color:var(--chain-gold);
 }
 .dcard-effect .chain-out-badge svg { display:block; width:100%; height:100%; }
 .dcard[data-color="yellow"] .chain-out-badge { color:#55370f; }
