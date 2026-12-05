@@ -518,7 +518,11 @@ svg { display: inline-block; vertical-align: middle; flex: none; }
 .res-row-prod.is-zero { opacity: .67; }
 button.res-row-prod { width: 100%; height: 100%; }
 .res-row-price { max-width: calc(100% - .16rem); gap: .06em; }
-.res-row-price svg { width: .84em; height: .84em; flex-shrink: 1; min-width: 0; }
+.res-row-price .coin-svg {
+  display: block; width: .94em; height: auto; aspect-ratio: 1;
+  flex-shrink: 1; min-width: 0; overflow: visible;
+}
+.res-row-price .coin-svg > circle:first-child { stroke-width: 2.2; }
 .res-row-price b { font: inherit; }
 .res-row-price.has-disc { color: var(--ink-green-deep); }
 .ledger-symbols > [hidden], .chain-more[hidden] { display:none; }
