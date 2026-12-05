@@ -41,6 +41,7 @@
   --reward-replay: #285563f2;
   --reward-destroy: #804334f2;
   --ink-green: #29654c;
+  --chain-match: #137346;
   --ink-green-deep: #1e503b;
   --ink-red: #9c4033;
   --ink-red-deep: #7f2f24;
@@ -1003,7 +1004,7 @@ button.res-row-prod { width: 100%; height: 100%; }
   filter:drop-shadow(0 0 .55px #211a13) drop-shadow(0 .65px .65px #211a13);
 }
 .is-chain-in.is-missing { color:#ab302a; }
-.is-chain-in.is-matched { width:38cqi; color:#137346; }
+.is-chain-in.is-matched { width:38cqi; color:var(--chain-match); }
 .is-chain-in:is(.is-missing,.is-matched) svg {
   filter:drop-shadow(0 0 .6px #fff8e6) drop-shadow(0 .6px .45px #fff8e6);
 }
@@ -1615,6 +1616,8 @@ button.res-row-prod { width: 100%; height: 100%; }
 .dcard-effect .senate-power svg { width:clamp(12px,24cqi,23px); height:clamp(12px,24cqi,23px); }
 .dcard-effect .temple-points { gap:.08rem; white-space:nowrap; }
 .dcard-effect .temple-points b { font:750 clamp(8px,14cqi,16px)/1 var(--digits); }
+.temple-tier-active { color:var(--chain-match); background:#f2f3db; border-radius:.12em; box-shadow:0 0 0 .06em #f2f3db; text-shadow:none; }
+.card-caption .temple-standing { color:var(--chain-match); font-weight:700; }
 .reserve-coins { font:700 .67em/1 var(--digits); color:var(--ochre-deep); }
 [data-back="senator"] { --back-tone:#787273; --back-art:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNjAgMjQ2Ij4KICA8dGl0bGU+6K6u5ZGYIMK3IOe9l+mprOWFg+iAgemZouS4juW5v+WcujwvdGl0bGU+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9InNreSIgeDI9Ii4yNSIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiM3Nzc2NzQiLz48c3RvcCBvZmZzZXQ9Ii41OCIgc3RvcC1jb2xvcj0iI2FhYTY5OSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2M0YmNhYiIvPjwvbGluZWFyR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9IndhbGwiIHgyPSIuOTQiIHkyPSIuMTYiPjxzdG9wIHN0b3AtY29sb3I9IiNiOGIxYTEiLz48c3RvcCBvZmZzZXQ9Ii41NCIgc3RvcC1jb2xvcj0iI2EzOWQ4ZiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzg5ODc3ZSIvPjwvbGluZWFyR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9Imdyb3VuZCIgeDI9Ii4yMiIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNiNGFlOWUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM4MTdlNzQiLz48L2xpbmVhckdyYWRpZW50PgogICAgPGcgaWQ9ImJheSI+PHBhdGggZD0iTTAgMCA4LTF2MTNMMCAxM1oiIGZpbGw9IiM2MTVmNTkiLz48cGF0aCBkPSJNMSAxcTMtNCA2LTF2NUwxIDZaIiBmaWxsPSIjOGI4ODdkIi8+PHBhdGggZD0ibTMtMSAuMiAxNE0uNSA3bDctMSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYmViNmE1IiBzdHJva2Utd2lkdGg9Ii44Ii8+PC9nPgogICAgPGcgaWQ9InBpbGxhciI+PHBhdGggZmlsbD0iIzZjNjk2MSIgZD0ibTAgMCA3LS41djJMNiAybC0uNSA0MUw3IDQ0djJsLTggMXYtMmwxLjUtMS41TDEgMyAwIDJ6Ii8+PHBhdGggZmlsbD0iI2JjYjRhMyIgZD0ibTEuNSAzIDItLjJ2NDBsLTIgLjN6Ii8+PHBhdGggZD0ibTQuNSA0LS4yIDM4IiBzdHJva2U9IiM5MzkwODQiIGZpbGw9Im5vbmUiLz48L2c+CiAgICA8ZyBpZD0iZmlndXJlIj48Y2lyY2xlIGN4PSIwIiBjeT0iLTcuNSIgcj0iMS4yIiBmaWxsPSIjNTk1ODUxIi8+PHBhdGggZD0iTS0xLjEtNi40IDEtNi4zIDIuMy0uNi43IDAtMS44LS4zeiIgZmlsbD0iIzY2NjM1YiIvPjxwYXRoIGQ9Im0tLjYtNS45IDEuNCAxTC0uNi0uNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYjliMWEyIiBzdHJva2Utd2lkdGg9Ii42Ii8+PC9nPgogIDwvZGVmcz4KICA8cmVjdCB3aWR0aD0iMTYwIiBoZWlnaHQ9IjI0NiIgZmlsbD0idXJsKCNza3kpIi8+CiAgPHBhdGggZD0iTS01IDQ4cTE4LTkgMzEtM3QzMi0xcS0xNiA3LTM2IDVMMCA1M3ptOTUtMjJxMTYtNSAyNS0zdDMyLTJxLTE0IDYtMzcgNnoiIGZpbGw9IiNjYWM1YjYiIG9wYWNpdHk9Ii41Ii8+CiAgPHBhdGggZD0ibTAgMTE0IDE1LTggOSAxIDIxLTExIDIxIDEgMTYtNiAxOSA1IDE4LTEwIDEwIDIgMzEtMTB2NTVIMHoiIGZpbGw9IiM5NjkzODYiLz4KICA8cGF0aCBkPSJtMCAxMjQgMTEtNCA3LTcgMTAgNSAxIDUgOC0yIDgtOSAxNyA2djEybDk4LTR2NDhIMHoiIGZpbGw9IiM4NTg0NzciLz4KICA8cGF0aCBkPSJtMCAxNjEgMTYwLTE3djEwMkgweiIgZmlsbD0idXJsKCNncm91bmQpIi8+CiAgPCEtLSBSZWNlZGluZyBhcmNhZGUgYW5kIGN5cHJlc3MgYmVzaWRlIHRoZSBmb3J1bS4gLS0+CiAgPHBhdGggZD0iTTAgMTMyIDM0IDEyM3YzM0wwIDE2NnoiIGZpbGw9IiNiNWFkOWIiLz48cGF0aCBkPSJtMCAxMzQgMzQtOXYzbC0zNCA5eiIgZmlsbD0iIzc5Nzc2ZCIvPgogIDxnIGZpbGw9IiM3ODc3NmIiPjxwYXRoIGQ9Ik0xIDE2MXYtMTZxNC05IDgtM3YxN3ptMTItM3YtMTZxNC04IDctMnYxNnptMTItNHYtMTNxMy03IDYtMnYxM3oiLz48cGF0aCBkPSJNNSAxMzlxLTMtMTEgMS0yNGwyLTEwcTUgMTYgMiAyN3pNMTcgMTMxcS0yLTEwIDItMjIgNSAxMiAzIDIweiIvPjwvZz4KICA8IS0tIFR3byBmYWNlcyBvZiB0aGUgQ3VyaWEsIHdpdGggY2xlcmVzdG9yeSB3aW5kb3dzIGFuZCBhIHNoYWRlZCBwb3J0aWNvLiAtLT4KICA8cGF0aCBkPSJtMzEgODQgNjktMzAgNDMgMjEtNCA3OS0xMDcgMjJ6IiBmaWxsPSJ1cmwoI3dhbGwpIi8+CiAgPHBhdGggZD0ibTk5IDU1IDQzIDIwLTMgNzktNDEtOHoiIGZpbGw9IiM3Njc1NmQiLz4KICA8cGF0aCBkPSJtMjcgODQgNDEtMzYgMjkgOCA1LTQgNDQgMjItNCA1LTQ1LTE5LTY3IDI5eiIgZmlsbD0iIzY2NjQ1YyIvPgogIDxwYXRoIGQ9Im0zNCA4MSAzNC0yOSAyNCA3eiIgZmlsbD0iI2JmYjdhNiIvPjxwYXRoIGQ9Im00MSA3NyAyNy0yMiAxNyA1eiIgZmlsbD0iIzkwOGQ4MSIvPgogIDxwYXRoIGQ9Im0zMCA4NyA2OC0yOCA0NSAxOXYzbC00NS0xOC02OCAyOHoiIGZpbGw9IiNjNWJkYWIiLz4KICA8dXNlIGhyZWY9IiNiYXkiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDQyIDk0KSBza2V3WSgtMTgpIi8+PHVzZSBocmVmPSIjYmF5IiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1OSA4OCkgc2tld1koLTE4KSIvPjx1c2UgaHJlZj0iI2JheSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNzcgODEpIHNrZXdZKC0xOCkiLz4KICA8ZyBmaWxsPSIjNTk1YjU1Ij48cGF0aCBkPSJtMTA3IDc4IDUgMnYxMmwtNS0yem0xMiA1IDUgMnYxMWwtNS0yem0xMSA1IDUgMnY5bC01LTJ6Ii8+PC9nPgogIDxnIHN0cm9rZT0iIzc3Nzc2YyIgc3Ryb2tlLXdpZHRoPSIuNyIgb3BhY2l0eT0iLjY1Ij48cGF0aCBkPSJtMzUgMTE1IDYyLTIybS01MCAxNSA0LTFtMTMtMTEgNi0ybTM1IDcgMzIgOW0tMjUtMTMgOSAzbTUgMTEgNiAyIi8+PC9nPgogIDxwYXRoIGQ9Im0yNCAxMzQgNzAtMjQgNDIgMTEtMiAzMC0xMDggMjZ6IiBmaWxsPSIjNjU2NDVkIi8+CiAgPHBhdGggZD0ibTIwIDEzMCA3My0yNSA0OSAxMy03IDYtNDItMTEtNzAgMjR6IiBmaWxsPSIjODk4Njc5Ii8+PHBhdGggZD0ibTIxIDEzMCA3Mi0yNSA0OSAxMy0xIDItNDgtMTItNzEgMjR6IiBmaWxsPSIjYzhjMGFlIi8+CiAgPHVzZSBocmVmPSIjcGlsbGFyIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyNiAxMzYpIHNjYWxlKC45IC44NCkiLz48dXNlIGhyZWY9IiNwaWxsYXIiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDQyIDEzMSkgc2NhbGUoLjg0IC44MikiLz48dXNlIGhyZWY9IiNwaWxsYXIiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDU4IDEyNikgc2NhbGUoLjggLjgpIi8+PHVzZSBocmVmPSIjcGlsbGFyIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg3NCAxMjEpIHNjYWxlKC43OCAuNzkpIi8+PHVzZSBocmVmPSIjcGlsbGFyIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg4OSAxMTYpIHNjYWxlKC43NSAuNzgpIi8+CiAgPGcgZmlsbD0iI2EyOWQ4ZSI+PHBhdGggZD0ibTEwMSAxMTYgMyAxLS41IDMzLTMgLjd6bTEzIDMgMyAxLS41IDI5LTMgLjd6bTEzIDMgMyAxLS41IDI1LTMgLjh6Ii8+PC9nPgogIDxwYXRoIGQ9Im0yMiAxNzQgNzQtMjIgNDEtNCAzIDMtNDQgNi03NiAyM3ptLTcgOSA4Mi0yMyA0NS03IDMgMy00NyA5LTg2IDI0eiIgZmlsbD0iI2M1YmNhYSIvPgogIDxwYXRoIGQ9Im0yMCAxODAgNzYtMjMgNDQtNiAuNSAyLTQ0IDctNzcgMjN6bS04IDkgODYtMjQgNDctOSAuNSAyLTQ3IDExLTg4IDI0eiIgZmlsbD0iIzc3NzU2YyIvPgogIDxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzc3Nzc2ZCIgb3BhY2l0eT0iLjYyIj48cGF0aCBkPSJtLTggMjA0IDEwNC0yNiA3Mi0xNW0tMTc5IDY0IDExOS0zMSA2MC0xMm0tMTY4IDY3IDExOS0zMiA1MS0xMW0tNjgtNDZMLTUgMjM0bTExMS02NS01OSA3OW03Mi04MSAxIDgxbTctODQgMzkgNTciLz48L2c+CiAgPGc+PHVzZSBocmVmPSIjZmlndXJlIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxNyAxNzgpIHNjYWxlKC44KSIvPjx1c2UgaHJlZj0iI2ZpZ3VyZSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjEgMTc4KSBzY2FsZSguOSkiLz48dXNlIGhyZWY9IiNmaWd1cmUiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEwOCAxNjQpIi8+PHVzZSBocmVmPSIjZmlndXJlIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMTMgMTYyKSBzY2FsZSguOSkiLz48dXNlIGhyZWY9IiNmaWd1cmUiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDQ4IDE5Nikgc2NhbGUoMS41NSkiLz48dXNlIGhyZWY9IiNmaWd1cmUiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDU1IDE5NCkgc2NhbGUoMS40KSIvPjwvZz4KICA8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg5MSAyMDMpIj48Y2lyY2xlIGN4PSIwIiBjeT0iLTEzIiByPSIyIiBmaWxsPSIjNTk1ODUwIi8+PHBhdGggZD0ibS0xLjktMTEgNC4yLS4xIDIuMiAxMC42LTcuNS4yeiIgZmlsbD0iIzczNmY2NCIvPjxwYXRoIGQ9Im0tLjctMTAgMiAyLjVMLTEgLjEiIHN0cm9rZT0iI2M4YmVhYiIgc3Ryb2tlLXdpZHRoPSIxLjMiIGZpbGw9Im5vbmUiLz48cGF0aCBkPSJtMS41LTEwIDMtMi4zIDMuNC0zLjgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzY1NWY1NCIgc3Ryb2tlLXdpZHRoPSIxLjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvZz4KICA8ZyBmaWxsPSIjZTBkOGM3Ij48cGF0aCBkPSJNNzEgMjMwaDUuM2wzLjcgMTAuOHEtNi44LTMuMS05LTEwLjh6bTYuNiAwaDQuOEw4MCAyNDF6bTYuMSAwSDg5cS0yLjIgNy43LTkgMTAuOHoiLz48L2c+Cjwvc3ZnPgo="); }
 .exp-mark {
@@ -2264,6 +2267,30 @@ button.res-row-prod { width: 100%; height: 100%; }
 .exp-choice[aria-pressed="true"] b { text-decoration:underline; text-decoration-color:var(--ink-green); text-underline-offset:.23em; }
 .exp-choice.is-readonly:hover,.exp-seat-empty:hover,section.exp-chair:hover { transform:none; }
 .exp-symbol-choice > .myth-seal { width:2.55rem; height:2.55rem; }
+.family-choices,.myth-roster { display:grid; gap:.26rem; }
+.family-choice:not([hidden]) {
+  display:grid; grid-template-columns:2em 3.3em minmax(0,1fr); align-items:center; gap:.55em;
+  min-height:36px; padding:.48em .65em; text-align:start; font:600 max(12px,.98rem)/1.4 var(--serif);
+}
+.family-choice .myth-seal { width:2em; height:2em; }
+.family-choice > span:last-child { color:var(--ink-body); font-weight:500; }
+.family-choice s,.myth-member small { color:var(--ink-muted); }
+.myth-member:not([hidden]) {
+  display:grid; grid-template-columns:clamp(64px,18%,104px) minmax(0,1fr);
+  align-items:center; gap:.8rem; padding:.45rem 0; border-bottom:1px solid var(--paper-rule);
+}
+.myth-member img { width:100%; height:auto; aspect-ratio:8/5; object-fit:contain; display:block; }
+.myth-member strong { font:750 max(14px,1.12rem)/1.25 var(--serif); color:var(--ink); }
+.exp-folio .myth-member p { margin:.18em 0 0; }
+@media (orientation:landscape) and (min-width:550px) {
+  .dlg-panel:has(.family-choices,.myth-roster) { width:min(100%,max(540px,48rem)); }
+  .family-choices { grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:.8rem; }
+  .family-choice:not([hidden]) { grid-template-columns:2em minmax(0,1fr); row-gap:.12em; }
+  .family-choice .myth-seal { grid-row:span 2; }
+  .myth-roster { grid-template-columns:repeat(3,minmax(0,1fr)); column-gap:.8rem; }
+  .myth-member:not([hidden]) { display:block; border:0; }
+  .myth-member img { margin-bottom:.35rem; }
+}
 .exp-board-tabs { margin:0 auto .65rem; max-width:20rem; }
 .exp-board-tabs button { flex:1; }
 
@@ -3766,10 +3793,17 @@ button.exp-chair:disabled { opacity:.7; }
   }
   const task = (kind,seat,details={}) => ({kind,seat,...details});
   function queue(s,seat,kinds,details={}) { s.ext.queue.unshift(...kinds.map(k=>task(k,seat,details))); }
+  const templePoints=Object.freeze([0,5,12,21]);
+  function templeScore(player,prospective=false) {
+    const owned=player.cards.filter(id=>D.CARD_BY_ID[id]?.myth).length;
+    const count=owned+(prospective?1:0);
+    if(prospective && count>=templePoints.length) return null;
+    const points=templePoints[count]||0;
+    return {count,points,gain:points-(templePoints[owned]||0),prospective};
+  }
   function scores(s,seat) {
     const p=s.players[seat];
-    const n=p.cards.filter(id=>D.CARD_BY_ID[id]?.myth).length;
-    return {temples:[0,5,12,21][n]||0,divinities:(p.reserve||0)+(p.gods?.includes('aphrodite')?9:0),
+    return {temples:templeScore(p).points,divinities:(p.reserve||0)+(p.gods?.includes('aphrodite')?9:0),
       senate:s.ext?.chambers?.reduce((sum,c,i)=>sum+(owner(c)===seat?X.points[i]:0),0)||0};
   }
   function science(p) {
@@ -4145,7 +4179,7 @@ button.exp-chair:disabled { opacity:.7; }
     }
     return {actions,apply,draft,beginEnd,resolveMilitaryTokens,choices,previewExchange};
   }
-  const api={enabled,markedSlots,name,chair,owner,decree,isDecreeVisible,held,shieldTransfer,purse,spend,setup,startAge,collect,price,invocationCost,queue,scores,science,rules,recoverSabotagedFoundation};
+  const api={enabled,markedSlots,name,chair,owner,decree,isDecreeVisible,held,shieldTransfer,purse,spend,setup,startAge,collect,price,invocationCost,queue,scores,templePoints,templeScore,science,rules,recoverSabotagedFoundation};
   root.DuelExpansions=api;
   if(typeof module!=='undefined') module.exports=api;
 })(globalThis);
@@ -6958,7 +6992,13 @@ button.exp-chair:disabled { opacity:.7; }
     fade.onfinish = () => { if (exitFade === fade) closeFolio(layer); };
   }
 
-  function showCardInfo(layer, state, seat, card, renderCardHtml, onBack, boardSlot = null, context = '') {
+  function templeSummary(tier) {
+    return tier.prospective ? '本次 +'+tier.gain+' 分 · 建成后共 '+tier.points+' 分'
+      : '已建 '+tier.count+' 座大神庙 · 共 '+tier.points+' 分';
+  }
+  function showCardInfo(layer, state, seat, card, renderCardHtml, onBack, boardSlot = null, context = '', temple = null) {
+    if(card.myth && boardSlot!==null && seat!==null && state?.phase!=='over')
+      temple=root.DuelExpansions.templeScore(state.players[seat],true);
     const pay = state && seat !== null ? Engine.evaluateCost(state, seat, card, 'card') : null;
     const oppSeat = seat !== null ? 1 - seat : null;
     const oppPay = state && oppSeat !== null ? Engine.evaluateCost(state, oppSeat, card, 'card') : null;
@@ -6995,10 +7035,10 @@ button.exp-chair:disabled { opacity:.7; }
     }
     const bodyHtml = `
       <div class="card-inspect-wrap">
-        <div class="card-inspect-preview">${renderCardHtml(card, state?.phase==='play' && seat !== null ? Engine.getBuildingLinks(state, seat) : null)}</div>
+        <div class="card-inspect-preview">${renderCardHtml(card, state?.phase==='play' && seat !== null ? Engine.getBuildingLinks(state, seat) : null,{temple})}</div>
         <div class="card-inspect-notes">
           <div class="card-caption"><p class="card-context">${card.myth ? '大神庙' : Data.COLOR_META[card.color].name}${Engine.cardAge(state, card) ? ' · 时代 '+['','I','II','III'][Engine.cardAge(state,card)] : ''}</p>
-          <p class="card-outcome">${esc(cardEffectSummary(card))}</p>${pairNote}</div>
+          <p class="card-outcome">${esc(cardEffectSummary(card))}</p>${temple?'<p class="temple-standing">'+templeSummary(temple)+'</p>':''}${pairNote}</div>
           ${context ? `<p class="card-context-note">${esc(context)}</p>` : ''}
           <div class="detail-kv"><b>牌面费用</b><div class="draft-cost-pills">${printedCardCost(card)}</div></div>
           ${pay ? `<section class="payment-section"><div class="detail-kv"><b>${esc(state.players[seat].name)}${card.district === undefined ? '建造' : '招募'}</b><strong>${pay.totalCoins} 金${pay.affordable ? '' : `（缺 ${pay.shortfall} 金）`}</strong></div>${renderCostBreakdownHtml(pay, card)}</section>` : ''}
@@ -7265,6 +7305,7 @@ button.exp-chair:disabled { opacity:.7; }
 
   function showCityArchive(layer, state, seat, renderCardHtml, anchor = 0, view = 'cards') {
     const p = state.players[seat];
+    const temple=root.DuelExpansions.templeScore(p);
     const prod = Engine.getFixedProduction(p);
     const prices = Engine.getTradePrices(state, seat);
     const score = Engine.calculateScoreBreakdown(state, seat);
@@ -7294,7 +7335,7 @@ button.exp-chair:disabled { opacity:.7; }
     const gallery = () => groups.filter(group => group.cards.length).map(({color, meta, cards}) => `
       <section class="archive-group" data-page-group data-archive-color="${color}">
         <h3 class="archive-group-head"><i class="archive-group-dot col-swatch ${color}"></i>${meta.name}<small>${cards.length} ${color==='senator'?'名':'张'}</small></h3>
-        <div class="card-archive-grid">${cards.map(id => `<button type="button" class="archive-card-btn" data-inspect-id="${id}" aria-label="${esc(Data.CARD_BY_ID[id].name)}">${renderCardHtml(Data.CARD_BY_ID[id])}</button>`).join('')}</div>
+        <div class="card-archive-grid">${cards.map(id => `<button type="button" class="archive-card-btn" data-inspect-id="${id}" aria-label="${esc(Data.CARD_BY_ID[id].name)}">${renderCardHtml(Data.CARD_BY_ID[id],null,{temple})}</button>`).join('')}</div>
       </section>`).join('') || `<p class="dlg-note">${state.ext?.chambers?'暂无建筑或议员。':'尚未建造任何建筑。'}</p>`;
     const facts = `
       <div class="detail-kv archive-fact"><b>当前估算总分</b><span><b>${score.total}</b> 分（国库 ${p.coins} 金${p.reserve ? ' · 神币 '+p.reserve : ''} · ${inventory}）</span></div>
@@ -7334,7 +7375,7 @@ button.exp-chair:disabled { opacity:.7; }
         showCardInfo(layer, state, null, Data.CARD_BY_ID[btn.dataset.inspectId], renderCardHtml, () => {
           showCityArchive(layer, state, seat, renderCardHtml, returnTo);
           layer.querySelector('[data-inspect-id="'+btn.dataset.inspectId+'"]')?.focus({preventScroll:true});
-        },null,'所属城邦 · '+p.name);
+        },null,'所属城邦 · '+p.name,Data.CARD_BY_ID[btn.dataset.inspectId].myth?temple:null);
       });
     });
   }
@@ -7505,10 +7546,10 @@ button.exp-chair:disabled { opacity:.7; }
   }
 
   function showCardChoice(layer, options) {
-    const {title,note,cardIds,renderCardHtml,onPick,onInspectBoard,anchor,state}=options;
+    const {title,note,cardIds,renderCardHtml,onPick,onInspectBoard,anchor,state,temple}=options;
     const grid = cardIds.map(id => {
       const c = Data.CARD_BY_ID[id];
-      return `<button type="button" class="archive-card-btn" data-pick-card="${esc(id)}" aria-label="${esc(c.name)}">${renderCardHtml(c)}</button>`;
+      return `<button type="button" class="archive-card-btn" data-pick-card="${esc(id)}" aria-label="${esc(c.name)}">${renderCardHtml(c,null,{temple:c.myth?temple:null})}</button>`;
     }).join('');
     openChoiceFolio(layer, {
       title,
@@ -7519,7 +7560,7 @@ button.exp-chair:disabled { opacity:.7; }
       bindInspection(btn,()=>showCardInfo(layer,state,null,Data.CARD_BY_ID[btn.dataset.pickCard],renderCardHtml,()=>{
         showCardChoice(layer,{...options,anchor:index});
         layer.querySelectorAll('[data-pick-card]')[index]?.focus({preventScroll:true});
-      },null,note));
+      },null,note,Data.CARD_BY_ID[btn.dataset.pickCard].myth?temple:null));
       btn.addEventListener('click', () => {
         onPick(btn.dataset.pickCard);
       });
@@ -7544,7 +7585,7 @@ button.exp-chair:disabled { opacity:.7; }
 
   root.DuelDialogs = Object.freeze({
     esc,
-    cardEffectSummary,
+    cardEffectSummary, templeSummary,
     renderCostPills, printedCardCost, showPrivateChoice,
     tokenFormulaHtml,
     openFolio, closeFolio, dismissChoice, fitFolioPages, bindInspection, inspectItem, backFromFolio,
@@ -9513,18 +9554,49 @@ SOFTWARE.
       layer.querySelectorAll('[data-exp-act]').forEach(el=>el.onclick=()=>commit(moves[Number(el.dataset.expAct)]));
     }
     const art=id=>root.DuelArt.cards['god_'+id]||root.DuelArt.cards['plot_'+id]||'';
+    const familyOf=id=>Object.keys(X.families).find(family=>X.families[family].includes(id));
+    function knownGodStatus(s,id) {
+      if(s.players.some(p=>p.gods?.includes(id))) return '已祈请';
+      if(s.age>=2 && s.ext.pantheon.some(g=>g?.id===id)) return '已入殿';
+      return '';
+    }
+    function familyGuide(family,onBack,state) {
+      // A public reference to the printed set, independent of the cards left in this match.
+      const rows=X.families[family].map(id=>{
+        const status=state && knownGodStatus(state,id);
+        return `<article class="myth-member"><img src="${art(id)}" alt="">
+          <div><strong>${esc(R.name(id))}</strong>${status?'<small> · '+status+'</small>':''}<p>${esc(X.gods[id][1])}</p></div></article>`;
+      }).join('');
+      open(X.myths[family]+'神系图鉴','<div class="myth-roster">'+rows+'</div>',{},{
+        closeLabel:'返回',onClose:onBack,
+      });
+      F.fitFolioPages(layer,'.myth-member');
+    }
+    function bindFamilyGuide(family,restore) {
+      const link=layer.querySelector('[data-family-guide]');
+      if(link) link.onclick=()=>familyGuide(family,()=>{
+        restore();layer.querySelector('[data-family-guide]')?.focus({preventScroll:true});
+      });
+    }
+    function guideLink(family) {
+      return '<button type="button" class="dlg-peek" data-family-guide>'+esc(X.myths[family])+'神系图鉴</button>';
+    }
     function inspectPaintings(restore) {
       layer.querySelectorAll('[data-art-key]').forEach(el=>{
         const id=el.dataset.artKey;
         const src=el.querySelector('img').src;
         const note=el.dataset.artNote;
         const index=[...el.parentElement.children].indexOf(el);
-        const show=()=>open(R.name(id),`<div class="exp-god-detail"><img src="${src}" alt=""><p>${esc(note)}</p></div>`,{},{
-          closeLabel:'返回',onClose:()=>{
-            restore(index);
-            layer.querySelector('[data-art-key="'+id+'"]')?.focus({preventScroll:true});
-          },
-        });
+        const family=familyOf(id);
+        const show=()=>{
+          open(R.name(id),`<div class="exp-god-detail"><img src="${src}" alt=""><div><p>${esc(note)}</p>${family?guideLink(family):''}</div></div>`,{},{
+            closeLabel:'返回',onClose:()=>{
+              restore(index);
+              layer.querySelector('[data-art-key="'+id+'"]')?.focus({preventScroll:true});
+            },
+          });
+          if(family) bindFamilyGuide(family,show);
+        };
         F.bindInspection(el,show);
         if(el.hasAttribute('data-details-only')) el.onclick=show;
       });
@@ -9566,11 +9638,23 @@ SOFTWARE.
         if (t.kind === 'draw') return drawConspiracy(s, t, actions);
         if (t.kind === 'swap') return exchange(s, actions);
         const values=opts.map(([v])=>v);
+        if(t.kind==='theater'){
+          const list=values.map((family,i)=>`<button type="button" class="choice-card family-choice" data-exp-act="${i}">
+            ${icons.mythology(family)}<strong>${esc(X.myths[family])}</strong>
+            <span>${X.families[family].map(id=>knownGodStatus(s,id)?'<s>'+esc(R.name(id))+'</s>':esc(R.name(id))).join('、')}</span></button>`).join('');
+          openDecision(s,title,'<p class="dlg-note">长按看神力，点选翻开余牌。已知不在牌堆的神祇带划线。</p><div class="family-choices">'+list+'</div>',
+            actions,{items:'.family-choice',anchor});
+          layer.querySelectorAll('.family-choice').forEach((el,i)=>F.bindInspection(el,()=>familyGuide(values[i],()=>{
+            pending(s,i);layer.querySelector('[data-exp-act="'+i+'"]')?.focus({preventScroll:true});
+          },s)));
+          return;
+        }
         const onPick=value=>commit({type:'exp_choice',value});
         if (['hades','isis','nisaba','baal','blue','yellow','removed'].includes(t.kind)) {
           return F.showCardChoice(layer,{title,note:X.gods[t.kind]?.[1] ||
             (t.kind==='removed'?'从本时代及此前移出的牌中免费建造一张。':'选中的建筑将移入弃牌堆。'),
-            state:s,cardIds:values,renderCardHtml:renderFace,onPick,onInspectBoard:inspect,anchor});
+            state:s,cardIds:values,renderCardHtml:renderFace,onPick,onInspectBoard:inspect,anchor,
+            temple:['hades','removed'].includes(t.kind)?R.templeScore(s.players[t.seat],true):null});
         }
         if (['enki','pair','box'].includes(t.kind)) {
           return F.showTokenChoice(layer,{title,note:t.kind==='enki'?X.gods.enki[1]:t.kind==='pair'?'从棋盘选择一枚发展标记。':'从盒中选择一枚发展标记。',
@@ -9586,11 +9670,10 @@ SOFTWARE.
             const plot=s.players[t.seat].plots[Number(v)].id;
             picture=art(plot); artKey=plot; detail=X.plots[plot][1];
           }
-          if(t.kind==='lock'||t.kind==='theater') {
-            const symbol=t.kind==='lock'?'<span class="choice-token-medallion">'+icons.token(id)+'</span>':icons.mythology(id);
-            return '<button type="button" class="choice-card exp-symbol-choice" data-exp-act="'+i+'">'+symbol+'<strong>'+esc(label)+'</strong></button>';
+          if(t.kind==='lock') {
+            return '<button type="button" class="choice-card exp-symbol-choice" data-exp-act="'+i+'"><span class="choice-token-medallion">'+icons.token(id)+'</span><strong>'+esc(label)+'</strong></button>';
           }
-          return button(label,'data-exp-act="'+i+'"',detail,picture,artKey,'',tokens?.length?tokens.map(t=>unit(icons.token(t),R.name(t))).join(''):'');
+          return button(label,'data-exp-act="'+i+'"',detail,picture,artKey,X.myths[familyOf(id)]||'',tokens?.length?tokens.map(t=>unit(icons.token(t),R.name(t))).join(''):'');
         }).join('')+'</div>';
         openDecision(s, title, body, actions,{items:'.exp-choices > *',anchor});
         inspectPaintings(index=>pending(s,index,true));
@@ -9697,7 +9780,8 @@ SOFTWARE.
       const backName={senator:'议员',temple:'大神庙',guild:'公会',age1:'第一时代',age2:'第二时代',age3:'第三时代'}[back];
       const marker=typeof mark==='number'?'祭品 · 可抵 '+mark+' 金':mark?X.myths[mark]+'神话标记':'';
       open(backName+'暗牌','<div class="exp-back-detail"><div class="dcard-back" data-back="'+back+'">'+icons.tableauMark(mark)+'</div>'+
-        (marker?'<p>'+esc(marker)+'</p>':'')+'</div>',{},restore?{closeLabel:'返回',onClose:restore}:{});
+        (marker?'<p>'+esc(marker)+'</p>':'')+(X.families[mark]?guideLink(mark):'')+'</div>',{},restore?{closeLabel:'返回',onClose:restore}:{});
+      if(X.families[mark]) bindFamilyGuide(mark,()=>inspectBack(back,mark,restore));
     }
     function placeGuard(s,actions,position=s.military) {
       const slots=Array.from({length:19},(_,i)=>'<i class="'+(i===9?'is-zero':'')+'"></i>').join('');
@@ -9824,7 +9908,7 @@ SOFTWARE.
       layer.querySelectorAll('[data-decree-to]').forEach(el=>el.onclick=()=>moveDecree(s,actions,from,token,Number(el.dataset.decreeTo)));
     }
     function closedSeat(god,position,choices) {
-      const family=god && Object.keys(X.families).find(m=>X.families[m].includes(god.id));
+      const family=god && familyOf(god.id);
       const numeral=['I','II','III','IV','V','VI'][position];
       const title=family?X.myths[family]+'神系':'空神位';
       const tag=choices?'button':'section';
@@ -10242,8 +10326,13 @@ SOFTWARE.
 
   // ---- Pure Official 7 Wonders: Duel Iconography Renderers ----
 
-  function renderCardEffectHtml(card) {
-    if(card.myth) return '<span class="vp-laurel temple-points" aria-label="一至三座大神庙依次计五、十二、二十一分">'+Icons.ui('vp')+'<b>5/12/21</b></span>';
+  function renderCardEffectHtml(card,temple) {
+    if(card.myth) {
+      const tiers=root.DuelExpansions.templePoints.slice(1).map(points=>points===temple?.points
+        ? '<span class="temple-tier-active">'+points+'</span>' : String(points));
+      const label=temple?Dialogs.templeSummary(temple):'一至三座大神庙依次计五、十二、二十一分';
+      return '<span class="vp-laurel temple-points" aria-label="'+label+'">'+Icons.ui('vp')+'<b>'+tiers.join('/')+'</b></span>';
+    }
     if(card.district!==undefined) {
       const label=card.district<0?'密谋':['西区','中区','东区'][card.district];
       return '<span class="sym-pair senate-power">'+(card.district<0?Icons.ui('intrigue'):Icons.senateSection(card.district))+'<b>'+label+'</b></span>';
@@ -10297,7 +10386,7 @@ SOFTWARE.
     return '';
   }
 
-  function renderCardFaceHtml(card, ownedChains = null, extraHtml = '', pendingPair = false) {
+  function renderCardFaceHtml(card, ownedChains = null, {extraHtml='',pendingPair=false,temple=null}={}) {
     const matched = ownedChains?.has(card.chainIn || card.myth);
     const linkName = card.myth ? root.DuelExpansionData.myths[card.myth]+'神话标记' : Data.CHAIN_META[card.chainIn]?.name;
     const chainState = matched===undefined ? '' : matched ? ' is-matched' : ' is-missing';
@@ -10318,7 +10407,7 @@ SOFTWARE.
       <div class="dcard" data-color="${card.color}" data-role="${card.myth?'temple':card.district===-1?'conspirator':card.district!==undefined?'politician':''}">
         <div class="dcard-inner">
           <div class="dcard-head">
-            <div class="dcard-effect ${isMultiEffect ? 'is-multi' : ''}">${renderCardEffectHtml(card)}${chainOut}</div>
+            <div class="dcard-effect ${isMultiEffect ? 'is-multi' : ''}">${renderCardEffectHtml(card,temple)}${chainOut}</div>
             ${pendingPair ? '<span class="dcard-pair-preview">待配</span>' : ''}
           </div>
           <div class="dcard-body" style="--card-art:url('${cardArtUrl(card)}')">
@@ -10963,6 +11052,7 @@ SOFTWARE.
         title: `摩索拉斯陵墓 · ${pName}`,
         note: '从弃牌堆任选 1 张建筑免费建成：',
         cardIds: state.discard,
+        temple:root.DuelExpansions.templeScore(state.players[state.pending.seat],true),
         anchor, onInspectBoard: inspectChoiceBoard,
         renderCardHtml: renderCardFaceHtml,
         onPick: cardId => commitAction({ type: 'mausoleum_build', cardId }),
@@ -11481,11 +11571,13 @@ SOFTWARE.
     const layout = (board.ext?.chambers?Data.agoraLayouts:Data.PYRAMIDS)[board.age];
     const maxX = Math.max(...layout.slots.map(s => s.x));
     const seat = board.mode==='ai'?1-board.aiSeat:board.turn;
+    const task=view==='table' && tableauTask(board);
+    const nextTemple=view==='table' && board.age===3 && board.ext?.pantheon && board.phase!=='over' && (!task || task.kind==='rear')
+      ? root.DuelExpansions.templeScore(board.players[seat],true) : null;
     const quoting=board.phase==='play' || (view==='table' && effectPhases.has(board.phase));
     const ownedChains = quoting ? Engine.getBuildingLinks(board, seat) : null;
     const myScience = Engine.getScienceCounts(board.players[seat]);
     const myUniqueSci = Object.keys(myScience).length;
-    const task=view==='table' && tableauTask(board);
     const targets=task && new Set(Engine.expansionChoices(board,task).map(([v])=>v));
     const slotAttr = view==='table'?'data-slot':'data-preview-slot';
     const cards = board.pyramid.filter(node=>!node.taken).map(node => {
@@ -11540,11 +11632,12 @@ SOFTWARE.
       ].filter(Boolean).join(' ');
 
       const link=card.chainIn||card.myth;
+      const temple=card.myth?nextTemple:null;
       const details=target?'':quote+(militaryWin?' · 军事即胜':scienceVictory?' · 科技即胜':pendingPair?' · 待配':'');
       return {slot:node.slot,
-        button:`<button type="button" class="${cls}" ${attrs} aria-keyshortcuts="I" aria-description="长按查看详情" aria-label="${position}${Dialogs.esc(card.name)}${details}">`,
-        printKey:[card.id,link && ownedChains?.has(link),pendingPair,priceTag].join('/'),
-        print:()=>renderCardFaceHtml(card,ownedChains,priceTag,pendingPair),
+        button:`<button type="button" class="${cls}" ${attrs} aria-keyshortcuts="I" aria-description="长按查看详情" aria-label="${position}${Dialogs.esc(card.name)}${details}${temple?' · '+Dialogs.templeSummary(temple):''}">`,
+        printKey:[card.id,link && ownedChains?.has(link),pendingPair,priceTag,temple?.points].join('/'),
+        print:()=>renderCardFaceHtml(card,ownedChains,{extraHtml:priceTag,pendingPair,temple}),
       };
     });
     return {cards,frame:`<div class="pyramid-canvas" data-age="${board.age}" ${task?'data-target-kind="'+task.kind+'"':''} style="--max-x:${maxX};--rows:${layout.rowCount};">`};
@@ -11729,6 +11822,7 @@ SOFTWARE.
     const card = Data.CARD_BY_ID[state.pyramid[selectedSlot].cardId];
     const pay = Engine.evaluateCost(state, seat, card, 'card');
     const discardGain = Engine.discardGain(state,seat);
+    const temple=card.myth && root.DuelExpansions.templeScore(player,true);
 
     const anyWonderAffordable = state.wondersBuiltTotal < 7 && player.wonders.some(w =>
       !w.built && !w.disabled && Engine.evaluateCost(state, seat, Data.WONDER_BY_ID[w.id], 'wonder').affordable
@@ -11754,7 +11848,7 @@ SOFTWARE.
         <span class="dock-swatch col-swatch ${card.color}"></span>
         <div class="dock-card-text">
           <b>${Dialogs.esc(card.name)}</b>
-          <small>${Dialogs.esc(Dialogs.cardEffectSummary(card))}</small>
+          <small>${temple?Dialogs.templeSummary(temple):Dialogs.esc(Dialogs.cardEffectSummary(card))}</small>
         </div>
       </div>
       <div class="board-summary-cost" aria-label="牌面费用">${Dialogs.printedCardCost(card)}</div>
@@ -11841,7 +11935,9 @@ SOFTWARE.
       sfx('select');
       if (button.hasAttribute('data-target-slot')) {
         const context=tableauTask(state)?.kind==='rear'?'本次免费建造':'选中后移入弃牌堆';
-        Dialogs.showCardInfo(dialogLayer,state,null,Data.CARD_BY_ID[node.cardId],renderCardFaceHtml,null,null,context);
+        const temple=tableauTask(state)?.kind==='rear' && Data.CARD_BY_ID[node.cardId].myth
+          ? root.DuelExpansions.templeScore(state.players[state.turn],true) : null;
+        Dialogs.showCardInfo(dialogLayer,state,null,Data.CARD_BY_ID[node.cardId],renderCardFaceHtml,null,null,context,temple);
         return;
       }
       Dialogs.showCardInfo(dialogLayer, state, state.mode==='ai'?1-state.aiSeat:state.turn, Data.CARD_BY_ID[node.cardId], renderCardFaceHtml, null, slot);
