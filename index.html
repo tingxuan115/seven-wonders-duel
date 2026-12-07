@@ -1232,6 +1232,8 @@ button.res-row-prod { width: 100%; height: 100%; }
 .act-btn:enabled:hover::before { filter: brightness(1.08); }
 .act-btn:enabled:active::before { filter: brightness(.92); }
 .act-btn:disabled { color: #766e60; }
+.payment-shortfall { color: var(--ink-red-deep); font-weight: 700; white-space: nowrap; }
+#action-dock .act-btn:disabled:has(> span) { flex-direction: column; gap: 0; line-height: 1.05; }
 .act-btn:disabled::before { background: #b7aa92; opacity: .23; }
 .act-btn.primary { --act-bg: var(--indigo); --act-bg-hi: var(--indigo-deep); --act-fg: #faf6eb; }
 #action-dock .act-btn[data-resume-choice] {
@@ -2025,18 +2027,14 @@ button.res-row-prod { width: 100%; height: 100%; }
 }
 .dial-switch {
   display: flex; flex-direction: column; align-items: flex-start; gap: .38rem;
-  cursor: pointer; position: relative; padding: .24rem .12rem;
+  position: relative; padding: .24rem .12rem;
   border-radius: 0; background: transparent; border: 0;
 }
-.dial-switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .dial-switch b { font: 700 max(11px,.84rem)/1.2 var(--serif); color: var(--ink-body); text-align: left; }
-.dial-state {
-  position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
-}
 .brass-dial {
   position: relative; isolation: isolate;
-  display: inline-grid; grid-template-columns: 1fr 1fr; align-items: center;
-  width: max(50px,4.8rem); height: max(20px,1.78rem); padding: 2px; border-radius: 0; border: 0; margin: 0;
+  display: inline-grid; grid-template-columns: 1fr 1fr;
+  width: max(64px,4.8rem); min-height: max(28px,1.78rem); border: 0; margin: 0;
   background: transparent;
 }
 .brass-dial::before {
@@ -2046,26 +2044,24 @@ button.res-row-prod { width: 100%; height: 100%; }
   mask: var(--mask-wash) center / 100% 100% no-repeat;
 }
 .brass-dial::after {
-  content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 50%; z-index: 1;
+  content: ""; position: absolute; inset-block: 2px; left: 0; width: 50%; z-index: -1;
   background: var(--ink-muted);
   -webkit-mask: var(--mask-folio) center / 100% 112% no-repeat;
   mask: var(--mask-folio) center / 100% 112% no-repeat;
   transition: transform .22s var(--lift-ease), background .2s;
 }
-.brass-dial .slash-off, .brass-dial .slash-on {
-  position: relative; z-index: 2; text-align: center;
+.brass-dial label {
+  position: relative; display: grid; place-items: center; color: var(--ink-muted); cursor: pointer;
   font: 800 max(10px,.72rem)/1 var(--serif); letter-spacing: .04em;
   transition: color .18s;
 }
-.dial-switch input:not(:checked) + .brass-dial .slash-off { color: #faf6eb; }
-.dial-switch input:not(:checked) + .brass-dial .slash-on { color: var(--ink-muted); }
-.dial-switch input:checked + .brass-dial::after {
+.brass-dial input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.brass-dial:has(input[value="on"]:checked)::after {
   transform: translateX(100%);
   background: var(--ink-green);
 }
-.dial-switch input:checked + .brass-dial .slash-off { color: var(--ink-muted); }
-.dial-switch input:checked + .brass-dial .slash-on { color: #f6fff9; }
-.dial-switch input:focus-visible + .brass-dial,
+.brass-dial input:checked + span { color: var(--ivory); }
+.brass-dial label:has(input:focus-visible),
 .brass-slider:focus-visible { outline: 2px solid var(--indigo); outline-offset: 2px; }
 
 /* Tapered Dry-Brush Volume Slider + Ochre Hand-Pressed Wax Thumb */
@@ -2144,7 +2140,7 @@ button.res-row-prod { width: 100%; height: 100%; }
 .card-inspect-notes .detail-kv > b { max-width: 58%; overflow-wrap: anywhere; }
 .payment-section { margin: .24rem 0; padding: .22rem 0; border-block: 1px solid var(--paper-rule); }
 .payment-section .detail-kv::after { content: none; }
-.payment-section strong { color: var(--ink-green-deep); font: 700 max(13px,1.16rem)/1.2 var(--serif); }
+.payment-section strong { color: var(--ink-body); text-align: end; font: 700 max(13px,1.16rem)/1.2 var(--serif); }
 .payment-lines { margin: .12rem 0 .28rem; padding: 0; display: grid; gap: .27rem; font: 550 max(10px,.88rem)/1.4 var(--serif); }
 .payment-lines > div { display: grid; grid-template-columns: max-content minmax(0,1fr); gap: .5rem; align-items: baseline; }
 .payment-lines dt { display: inline-flex; align-items: center; gap: .3em; color: var(--ink-body); }
@@ -6693,6 +6689,11 @@ button.exp-chair:disabled { opacity:.7; }
     return card.district === undefined ? renderCostPills(card.cost) : '<span class="draft-pill">每名已有议员 1 金</span>';
   }
 
+  function paymentTotal(pay) {
+    const gap = pay.shortfall ? ` <span class="payment-shortfall">缺 ${pay.shortfall} 金</span>` : '';
+    return `${pay.totalCoins} 金${gap}`;
+  }
+
   function chainBadgeHtml(sym) {
     return `<span class="dlg-chain-badge">${Icons.chain(sym)}</span>`;
   }
@@ -6918,7 +6919,7 @@ button.exp-chair:disabled { opacity:.7; }
     exitFade?.cancel();
     exitFade = null;
   }
-  function openFolio(layer, { title, subtitle = '', subtitleLang = 'en', closeLabel = '关闭', wide = false, book = false, closable = true, bodyHtml, footHtml = '', footStartHtml = '', onClose }) {
+  function openFolio(layer, { title, subtitle = '', subtitleLang = 'en', closeLabel = '关闭', wide = false, book = false, closable = true, backOnBlank = true, bodyHtml, footHtml = '', footStartHtml = '', onClose }) {
     stopFolioExit();
     if (stopPaging) { stopPaging(); stopPaging = null; }
     if (!layer.firstElementChild) {
@@ -6936,10 +6937,12 @@ button.exp-chair:disabled { opacity:.7; }
     `;
     const panel = layer.querySelector('[role="dialog"]');
     const goBack = () => backFromFolio(layer);
-    layer.querySelector('.dlg-shade').onclick = goBack;
-    panel.addEventListener('click', e => {
-      if (e.target.matches('[data-folio-space], .dlg-panel, .dlg-header, .dlg-body, .dlg-foot, .new-game-options, .choice-grid, .card-archive-grid, .archive-groups, .settings-book, .card-inspect-wrap, .card-inspect-notes, .wonder-spread, .wonder-description')) goBack();
-    });
+    layer.querySelector('.dlg-shade').onclick = backOnBlank ? goBack : null;
+    if (backOnBlank) {
+      panel.addEventListener('click', e => {
+        if (e.target.matches('[data-folio-space], .dlg-panel, .dlg-header, .dlg-body, .dlg-foot, .choice-grid, .card-archive-grid, .archive-groups, .card-inspect-wrap, .card-inspect-notes, .wonder-spread, .wonder-description')) goBack();
+      });
+    }
     panel.focus({ preventScroll: true });
     panel.addEventListener('keydown', e => {
       if (e.isComposing || e.keyCode===229) return;
@@ -7010,7 +7013,7 @@ button.exp-chair:disabled { opacity:.7; }
     const oppCostSummary = oppPay
       ? (oppPay.freeByChain
           ? `<span class="chain-price">连锁免费</span>`
-          : `<span>${oppPay.totalCoins} 金${oppPay.affordable ? '' : `（缺 ${oppPay.shortfall} 金）`}</span>`)
+          : paymentTotal(oppPay))
       : '';
     const chainInFrom = card.chainIn ? Data.CARD_BY_ID[Data.CHAIN_LINKS?.[card.chainIn]?.from] : null;
     const chainOutTo = card.chainOut ? Data.CARD_BY_ID[Data.CHAIN_LINKS?.[card.chainOut]?.to] : null;
@@ -7045,7 +7048,7 @@ button.exp-chair:disabled { opacity:.7; }
           <p class="card-outcome">${esc(cardEffectSummary(card))}</p>${temple?'<p class="temple-standing">'+templeSummary(temple)+'</p>':''}${pairNote}</div>
           ${context ? `<p class="card-context-note">${esc(context)}</p>` : ''}
           <div class="detail-kv"><b>牌面费用</b><div class="draft-cost-pills">${printedCardCost(card)}</div></div>
-          ${pay ? `<section class="payment-section"><div class="detail-kv"><b>${esc(state.players[seat].name)}${card.district === undefined ? '建造' : '招募'}</b><strong>${pay.totalCoins} 金${pay.affordable ? '' : `（缺 ${pay.shortfall} 金）`}</strong></div>${renderCostBreakdownHtml(pay, card)}</section>` : ''}
+          ${pay ? `<section class="payment-section"><div class="detail-kv"><b>${esc(state.players[seat].name)}${card.district === undefined ? '建造' : '招募'}</b><strong>${paymentTotal(pay)}</strong></div>${renderCostBreakdownHtml(pay, card)}</section>` : ''}
           ${oppPay ? `<div class="detail-kv"><b>${esc(oppName)}${card.district === undefined ? '建造' : '招募'}</b><span>${oppCostSummary}</span></div>` : ''}
           ${chainRows.join('')}
         </div>
@@ -7154,7 +7157,7 @@ button.exp-chair:disabled { opacity:.7; }
     if (replacing) notices.push('开始后将替换未完成的对局。');
     if (saveSettings) notices.push('已修改的棋桌设置将随新局保存。');
     openFolio(layer, {
-      title: '新游戏', closeLabel: '返回', onClose: onBack,
+      title: '新游戏', closeLabel: '返回', onClose: onBack, backOnBlank: false,
       bodyHtml: `<div class="new-game-options">
         ${newGameChoices('set-mode-tabs', '对战模式', 'mode', [['pvp','同机双人'],['ai','单人挑战']], selection.mode)}
         ${newGameChoices('set-level-tabs', '对手难度', 'level', Object.values(Engine.AI_LEVELS).map(item => [item.id, item.label]), selection.aiLevel, !ai)}
@@ -7199,6 +7202,15 @@ button.exp-chair:disabled { opacity:.7; }
     };
   }
 
+  function audioSetting(key, title, enabled) {
+    return `<div class="dial-switch" role="radiogroup" aria-labelledby="label-${key}">
+      <b id="label-${key}">${title}</b>
+      <div class="brass-dial">
+        <label><input type="radio" name="set-${key}" value="off" ${enabled ? '' : 'checked'}><span>关</span></label>
+        <label><input type="radio" name="set-${key}" id="set-${key}" value="on" ${enabled ? 'checked' : ''}><span>开</span></label>
+      </div></div>`;
+  }
+
   function showSettings(layer, { state, prefs, onSave, onNewGame, onReturnCover, onAudioPreview, onCancel }) {
     const volPct = Math.round((prefs.musicVolume ?? 0.36) * 100);
     const bodyHtml = `
@@ -7220,18 +7232,8 @@ button.exp-chair:disabled { opacity:.7; }
         <div class="field-group">
           <h3 class="book-section-title">声音与反馈</h3>
           <div class="dial-pair">
-            <label class="dial-switch">
-              <b>背景音乐</b>
-              <input id="set-music" type="checkbox" ${prefs.music ? 'checked' : ''}>
-              <span class="brass-dial" aria-hidden="true"><span class="slash-off">关</span><span class="slash-on">开</span></span>
-              <span class="dial-state" id="lbl-music">${prefs.music ? '开' : '关'}</span>
-            </label>
-            <label class="dial-switch">
-              <b>桌面音效</b>
-              <input id="set-sound" type="checkbox" ${prefs.sound ? 'checked' : ''}>
-              <span class="brass-dial" aria-hidden="true"><span class="slash-off">关</span><span class="slash-on">开</span></span>
-              <span class="dial-state" id="lbl-sound">${prefs.sound ? '开' : '关'}</span>
-            </label>
+            ${audioSetting('music', '背景音乐', prefs.music)}
+            ${audioSetting('sound', '桌面音效', prefs.sound)}
           </div>
 
           <label class="brass-slider-wrap">
@@ -7257,7 +7259,7 @@ button.exp-chair:disabled { opacity:.7; }
       <button type="button" class="dlg-btn secondary" id="btn-new-game" aria-haspopup="dialog">新开一局</button>
     </nav>` : '';
     const footHtml = '<button type="button" class="dlg-btn primary" id="btn-save-settings">保存设置</button>';
-    openFolio(layer, { title: '棋桌设置', book: true, bodyHtml, footHtml, footStartHtml, closeLabel: '取消', onClose: onCancel });
+    openFolio(layer, { title: '棋桌设置', book: true, backOnBlank: false, bodyHtml, footHtml, footStartHtml, closeLabel: '取消', onClose: onCancel });
     root.DuelFullscreen?.syncButtons();
     const musicInput = layer.querySelector('#set-music');
     const soundInput = layer.querySelector('#set-sound');
@@ -7265,14 +7267,11 @@ button.exp-chair:disabled { opacity:.7; }
     const outVol = layer.querySelector('#out-vol');
 
     const syncAudioLive = () => {
-      layer.querySelector('#lbl-music').textContent = musicInput.checked ? '开' : '关';
-      layer.querySelector('#lbl-sound').textContent = soundInput.checked ? '开' : '关';
       outVol.textContent = `${volInput.value}%`;
       layer.querySelector('#vol-track')?.style.setProperty('--vol-pct', `${volInput.value}%`);
       if (onAudioPreview) onAudioPreview({ music: musicInput.checked, musicVolume: Number(volInput.value) / 100 });
     };
-    musicInput.addEventListener('change', syncAudioLive);
-    soundInput.addEventListener('change', syncAudioLive);
+    layer.querySelector('.dial-pair').addEventListener('change', syncAudioLive);
     volInput.addEventListener('input', syncAudioLive);
 
     function readSettings() {
@@ -7448,7 +7447,7 @@ button.exp-chair:disabled { opacity:.7; }
       ${action ? `<p class="card-context-note">${esc(action)}</p>` : ''}
       ${slot ? `<div class="detail-kv"><b>所属城邦</b><span>${esc(state.players[seat].name)}</span></div>
         <div class="detail-kv"><b>建造进度</b><span>${status} · 全场 ${state.wondersBuiltTotal}/7</span></div>` : ''}
-      ${pay ? `<section class="payment-section"><div class="detail-kv"><b>实际支付</b><strong>${pay.totalCoins} 金${pay.shortfall?'（缺 '+pay.shortfall+' 金）':''}</strong></div>${renderCostBreakdownHtml(pay,wonder)}</section>` : ''}
+      ${pay ? `<section class="payment-section"><div class="detail-kv"><b>建造费用</b><strong>${paymentTotal(pay)}</strong></div>${renderCostBreakdownHtml(pay,wonder)}</section>` : ''}
       ${slot?.built ? `<div class="detail-kv"><b>奠基牌</b>${foundationHtml}</div>` : ''}
       <details class="wonder-legend"${inspect?' open':''}><summary>图标说明</summary><p class="dlg-note">${esc(wonder.desc)}</p></details></div></div>`;
     const footHtml=`
@@ -11828,10 +11827,6 @@ SOFTWARE.
     const discardGain = Engine.discardGain(state,seat);
     const temple=card.myth && root.DuelExpansions.templeScore(player,true);
 
-    const anyWonderAffordable = state.wondersBuiltTotal < 7 && player.wonders.some(w =>
-      !w.built && !w.disabled && Engine.evaluateCost(state, seat, Data.WONDER_BY_ID[w.id], 'wonder').affordable
-    );
-
     if (pickingWonder) {
       dockEl.innerHTML = `
         <span class="wonder-pick-hint">${Icons.ui('wonder')} 点选己方奇迹<span>以「${Dialogs.esc(card.name)}」奠基</span></span>
@@ -11841,11 +11836,23 @@ SOFTWARE.
       return;
     }
 
+    const buildVerb = card.district === undefined ? '建造' : '招募';
     const buildLabel = pay.freeByChain
       ? `${card.myth ? Icons.mythologySymbol(card.myth) : Icons.chain(card.chainIn)} 连锁免费`
       : (pay.affordable
-          ? `${card.district === undefined ? '建造' : '招募'} ${Icons.ui('coin')}${pay.totalCoins}`
-          : `${Icons.ui('coin')}${pay.totalCoins} <span>缺${pay.shortfall}</span>`);
+          ? `${buildVerb} ${Icons.ui('coin')}${pay.totalCoins}`
+          : `${buildVerb} <span class="payment-shortfall">缺 ${pay.shortfall} 金</span>`);
+
+    let wonderNote = '';
+    if (state.wondersBuiltTotal >= 7) {
+      wonderNote = '<span>已满7座</span>';
+    } else {
+      const remaining = player.wonders.filter(w => !w.built && !w.disabled);
+      const gaps = remaining.map(w => Engine.evaluateCost(state, seat, Data.WONDER_BY_ID[w.id], 'wonder').shortfall);
+      const gap = Math.min(...gaps);
+      if (!remaining.length) wonderNote = '<span>无待建奇迹</span>';
+      else if (gap > 0) wonderNote = `<span class="payment-shortfall">${remaining.length > 1 ? '至少' : ''}缺 ${gap} 金</span>`;
+    }
 
     dockEl.innerHTML = `
       <div class="dock-card-summary">
@@ -11859,7 +11866,7 @@ SOFTWARE.
       <div class="dock-actions">
         <button type="button" class="act-btn primary" id="dock-build" ${pay.affordable ? '' : 'disabled'}>${buildLabel}</button>
         <button type="button" class="act-btn discard" id="dock-discard">弃置 +${discardGain}${Icons.ui('coin')}</button>
-        <button type="button" class="act-btn wonder" id="dock-wonder" ${anyWonderAffordable ? '' : 'disabled'}>${state.wondersBuiltTotal >= 7 ? '已满7座' : `${Icons.ui('wonder')} 建奇迹`}</button>
+        <button type="button" class="act-btn wonder" id="dock-wonder" ${wonderNote ? 'disabled' : ''}>${wonderNote ? '建奇迹 ' + wonderNote : `${Icons.ui('wonder')} 建奇迹`}</button>
         ${player.plots?.some(v=>!v.used&&!v.prepared)?'<button type="button" class="act-btn" id="dock-plot">准备密谋</button>':''}
       </div>
     `;
