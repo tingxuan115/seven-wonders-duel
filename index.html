@@ -1233,7 +1233,6 @@ button.res-row-prod { width: 100%; height: 100%; }
 .act-btn:enabled:active::before { filter: brightness(.92); }
 .act-btn:disabled { color: #766e60; }
 .payment-shortfall { color: var(--ink-red-deep); font-weight: 700; white-space: nowrap; }
-#action-dock .act-btn:disabled:has(> span) { flex-direction: column; gap: 0; line-height: 1.05; }
 .act-btn:disabled::before { background: #b7aa92; opacity: .23; }
 .act-btn.primary { --act-bg: var(--indigo); --act-bg-hi: var(--indigo-deep); --act-fg: #faf6eb; }
 #action-dock .act-btn[data-resume-choice] {
@@ -11839,20 +11838,11 @@ SOFTWARE.
     const buildVerb = card.district === undefined ? '建造' : '招募';
     const buildLabel = pay.freeByChain
       ? `${card.myth ? Icons.mythologySymbol(card.myth) : Icons.chain(card.chainIn)} 连锁免费`
-      : (pay.affordable
-          ? `${buildVerb} ${Icons.ui('coin')}${pay.totalCoins}`
-          : `${buildVerb} <span class="payment-shortfall">缺 ${pay.shortfall} 金</span>`);
-
-    let wonderNote = '';
-    if (state.wondersBuiltTotal >= 7) {
-      wonderNote = '<span>已满7座</span>';
-    } else {
-      const remaining = player.wonders.filter(w => !w.built && !w.disabled);
-      const gaps = remaining.map(w => Engine.evaluateCost(state, seat, Data.WONDER_BY_ID[w.id], 'wonder').shortfall);
-      const gap = Math.min(...gaps);
-      if (!remaining.length) wonderNote = '<span>无待建奇迹</span>';
-      else if (gap > 0) wonderNote = `<span class="payment-shortfall">${remaining.length > 1 ? '至少' : ''}缺 ${gap} 金</span>`;
-    }
+      : `${buildVerb} ${Icons.ui('coin')}${pay.totalCoins}`;
+    const wonderLimitReached = state.wondersBuiltTotal >= 7;
+    const anyWonderAffordable = !wonderLimitReached && player.wonders.some(w =>
+      !w.built && !w.disabled && Engine.evaluateCost(state, seat, Data.WONDER_BY_ID[w.id], 'wonder').affordable
+    );
 
     dockEl.innerHTML = `
       <div class="dock-card-summary">
@@ -11866,7 +11856,7 @@ SOFTWARE.
       <div class="dock-actions">
         <button type="button" class="act-btn primary" id="dock-build" ${pay.affordable ? '' : 'disabled'}>${buildLabel}</button>
         <button type="button" class="act-btn discard" id="dock-discard">弃置 +${discardGain}${Icons.ui('coin')}</button>
-        <button type="button" class="act-btn wonder" id="dock-wonder" ${wonderNote ? 'disabled' : ''}>${wonderNote ? '建奇迹 ' + wonderNote : `${Icons.ui('wonder')} 建奇迹`}</button>
+        <button type="button" class="act-btn wonder" id="dock-wonder" ${anyWonderAffordable ? '' : 'disabled'}>${wonderLimitReached ? '已满7座' : `${Icons.ui('wonder')} 建奇迹`}</button>
         ${player.plots?.some(v=>!v.used&&!v.prepared)?'<button type="button" class="act-btn" id="dock-plot">准备密谋</button>':''}
       </div>
     `;
